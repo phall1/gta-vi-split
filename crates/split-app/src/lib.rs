@@ -21,7 +21,7 @@ use split_core::{Buzz, Effect, Intent, State, scenes};
 #[derive(Debug, Default)]
 pub enum Host {
     /// The iOS app: HealthKit via Swift, career on disk, a real clock.
-    Native { epoch: f64 },
+    Native,
     /// Tests and `--scene` renders: effects are recorded, nothing leaves the process.
     #[default]
     Fake,
@@ -45,9 +45,8 @@ impl AppState {
 
     /// The real app: load the career, start the clock, ask the host what HealthKit says.
     pub fn native() -> Self {
-        let epoch = now_unix();
-        let core = State::new(storage::load().unwrap_or_default(), epoch);
-        AppState { core, host: Host::Native { epoch }, recorded: Vec::new(), last_tick: 0.0 }
+        let core = State::new(storage::load().unwrap_or_default(), now_unix());
+        AppState { core, host: Host::Native, recorded: Vec::new(), last_tick: 0.0 }
     }
 
     /// Run one intent through the core and interpret its effects.
@@ -63,24 +62,31 @@ impl AppState {
         }
         match (&self.host, effect) {
             (Host::Fake, e) => self.recorded.push(e),
-            (Host::Native { .. }, Effect::Haptic { .. }) => {}
-            (Host::Native { .. }, Effect::Persist { career }) => storage::save(&career),
-            (Host::Native { .. }, e) => host::emit(e),
+            (Host::Native, Effect::Haptic { .. }) => {}
+            (Host::Native, Effect::Persist { career }) => storage::save(&career),
+            (Host::Native, e) => host::emit(e),
         }
     }
 
-    /// Per frame: drain host answers and advance the clock while something is counting.
+    /// Per frame: drain host answers and keep `now` on the wall clock.
+    ///
+    /// The core always sees wall-clock time (Rune's frame clock pauses while
+    /// the phone sleeps), and it sees it before any tap in the frame, so rest
+    /// timers and workout times are exact. The view only re-renders for the
+    /// clock every 30 s, or continuously while a rest is counting down.
     fn poll(&mut self, t: f64, tx: &mut Tx) -> bool {
         let mut changed = false;
         for event in host::drain() {
             self.send(tx, Intent::Host(event));
             changed = true;
         }
-        let Host::Native { epoch } = self.host else { return changed };
+        if !matches!(self.host, Host::Native) {
+            return changed;
+        }
         let counting = self.core.session.as_ref().is_some_and(|w| w.rest.is_some());
+        self.send(tx, Intent::Tick(now_unix()));
         if counting || t - self.last_tick >= 30.0 {
             self.last_tick = t;
-            self.send(tx, Intent::Tick(epoch + t));
             changed = true;
         }
         if counting {

@@ -94,7 +94,7 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
                      view(&State) -> El  (Rune, pure)
 ```
 
-- **`crates/split-core`**: everything the app *is*. `State`, `Intent`, `Effect`, `update()`, the program, the copy, the scenes. No clock (time arrives as `Intent::Tick`), no I/O, no UI, no platform. 12 unit tests.
+- **`crates/split-core`**: everything the app *is*. `State`, `Intent`, `Effect`, `update()`, the program, the copy, the scenes. No clock (time arrives as `Intent::Tick`), no I/O, no UI, no platform. 14 unit tests.
 - **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the career goes to disk and HealthKit work goes to Swift. Built as a `staticlib` for iOS and a binary for headless macOS rendering.
 - **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code. The ABI is four functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
 - **Artwork** (icon, launch mark, App Store screenshots, promo captions) is drawn by Rune too: `cargo run -p split-app --example art`.
@@ -108,6 +108,7 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
 - **Bundle name:** the iOS display name can't read a Rust constant, so a build phase (`scripts/brand-plist.sh`) copies `APP_NAME` from `brand.rs` into the built Info.plist.
 - **Fonts:** display type is the system's Avenir Next Condensed (on every iPhone and Mac) with Rune's text stroke and shadow; Rune falls back to its embedded Inter where it's missing.
 - **Pixel baselines:** headless renders use the Mac's text stack, so the colour fingerprint tolerates anti-aliasing differences; the element tree is the exact contract. Simulator screenshots in this README are real UIKit captures.
+- **Mid-workout restore:** loads and finished missions are saved after every set, but a half-finished session itself isn't restored if iOS kills the app in the background. You start that mission again.
 - **Not Rune's fault:** HealthKit read authorization is invisible by design, so "denied" is inferred from workout *write* permission.
 
 ## Promo clips

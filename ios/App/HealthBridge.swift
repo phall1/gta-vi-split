@@ -16,9 +16,10 @@ struct WorkoutExport {
               let start = json["start"] as? Double,
               let end = json["end"] as? Double else { return nil }
         self.title = title
-        self.start = Date(timeIntervalSince1970: start)
-        // HealthKit rejects zero-length workouts.
-        self.end = Date(timeIntervalSince1970: max(end, start + 60))
+        // Keep the real end; pad very short runs backwards to a one-minute
+        // workout rather than dating anything in the future.
+        self.end = Date(timeIntervalSince1970: end)
+        self.start = Date(timeIntervalSince1970: min(start, end - 60))
         kcal = json["kcal"] as? Double ?? 0
         sets = json["sets"] as? Int ?? 0
         reps = json["reps"] as? Int ?? 0
@@ -85,13 +86,17 @@ final class HealthBridge: @unchecked Sendable {
         let builder = HKWorkoutBuilder(healthStore: store, configuration: config, device: .local())
         do {
             try await builder.beginCollection(at: w.start)
-            let energy = HKQuantitySample(
-                type: HKQuantityType(.activeEnergyBurned),
-                quantity: HKQuantity(unit: .kilocalorie(), doubleValue: w.kcal),
-                start: w.start,
-                end: w.end
-            )
-            try await builder.addSamples([energy])
+            // Write permission is per type: Workouts can be on while Active Energy is off.
+            let energyType = HKQuantityType(.activeEnergyBurned)
+            if store.authorizationStatus(for: energyType) == .sharingAuthorized, w.kcal > 0 {
+                let energy = HKQuantitySample(
+                    type: energyType,
+                    quantity: HKQuantity(unit: .kilocalorie(), doubleValue: w.kcal),
+                    start: w.start,
+                    end: w.end
+                )
+                try await builder.addSamples([energy])
+            }
             try await builder.addMetadata([
                 HKMetadataKeyIndoorWorkout: true,
                 "GVSMission": w.title,
@@ -103,6 +108,7 @@ final class HealthBridge: @unchecked Sendable {
             _ = try await builder.finishWorkout()
             return saved(true, "")
         } catch {
+            builder.discardWorkout()
             return saved(false, error.localizedDescription)
         }
     }

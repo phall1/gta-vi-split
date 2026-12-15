@@ -13,6 +13,15 @@ final class RustBridge {
         self.view = view
         gvs_set_doorbell { Task { @MainActor in RustBridge.shared.drain() } }
         Task { await self.post(self.health.currentAccess()) }
+        // Access can change in Settings while we're away; re-read it on return.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
+        ) { _ in
+            Task { @MainActor in
+                let bridge = RustBridge.shared
+                bridge.post(await bridge.health.currentAccess())
+            }
+        }
     }
 
     func pause() { if let p = pointer { rune_ios_view_pause(p) } }

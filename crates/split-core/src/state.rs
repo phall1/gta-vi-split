@@ -61,6 +61,7 @@ impl Career {
 
 /// One finished (or abandoned) mission.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Run {
     pub mission: usize,
     pub started_at: f64,

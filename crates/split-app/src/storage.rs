@@ -13,9 +13,19 @@ fn path() -> Option<PathBuf> {
     std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Documents").join("career.json"))
 }
 
+/// The saved career. A file that exists but can't be parsed is moved aside
+/// to `career.json.unreadable-<unix secs>` rather than being overwritten later.
 pub fn load() -> Option<Career> {
-    let text = std::fs::read_to_string(path()?).ok()?;
-    serde_json::from_str(&text).ok()
+    let path = path()?;
+    let text = std::fs::read_to_string(&path).ok()?;
+    match serde_json::from_str(&text) {
+        Ok(career) => Some(career),
+        Err(_) => {
+            let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+            let _ = std::fs::rename(&path, path.with_extension(format!("json.unreadable-{stamp}")));
+            None
+        }
+    }
 }
 
 /// Write atomically (temp file + rename) so a crash never leaves half a career.

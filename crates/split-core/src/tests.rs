@@ -48,7 +48,8 @@ fn scenes_land_on_the_screens_they_claim() {
 fn a_set_logs_volume_then_rests_and_the_clock_ends_the_rest() {
     let mut s = started(0);
     let fx = update(&mut s, Intent::CompleteSet);
-    assert_eq!(fx, vec![Effect::Haptic { buzz: Buzz::Set }]);
+    assert_eq!(fx[0], Effect::Haptic { buzz: Buzz::Set });
+    assert!(matches!(&fx[1], Effect::Persist { career } if career.loads["bench"] == 135.0));
     let w = s.session.as_ref().unwrap();
     assert_eq!(w.sets_done(), 1);
     assert_eq!(w.volume(), 135.0 * 8.0);
@@ -143,6 +144,22 @@ fn health_flow_requests_then_reads_and_denial_is_a_state_not_an_error() {
     let fx = update(&mut s, Intent::Host(HostEvent::HealthAccess { access: HealthAccess::Authorized }));
     assert_eq!(fx, vec![Effect::ReadHealth]);
     assert_eq!(update(&mut s, Intent::OpenHealthSettings), vec![Effect::OpenSettings]);
+}
+
+#[test]
+fn stale_host_answers_are_ignored() {
+    let mut s = State::new(Career::default(), T0);
+    update(&mut s, Intent::ConnectHealth);
+    update(&mut s, Intent::Host(HostEvent::HealthAccess { access: HealthAccess::Unknown }));
+    assert_eq!(s.health, HealthAccess::Requesting);
+    update(&mut s, Intent::Host(HostEvent::WorkoutSaved { ok: true, message: String::new() }));
+    assert_eq!(s.save, SaveStatus::Idle);
+}
+
+#[test]
+fn old_save_files_missing_new_fields_still_load() {
+    let career: Career = serde_json::from_str(r#"{"cash":5,"runs":[{"mission":1,"passed":true}]}"#).unwrap();
+    assert_eq!(career.runs[0].mission, 1);
 }
 
 #[test]

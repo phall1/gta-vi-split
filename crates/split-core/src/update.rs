@@ -180,7 +180,8 @@ fn complete_set(s: &mut State) -> Vec<Effect> {
         return pass(s);
     }
     w.rest = Some(Rest { started_at: s.now, ends_at: s.now + f64::from(ex.rest_secs) });
-    vec![buzz(Buzz::Set)]
+    // Loads are career data: save them now, not only when the mission ends.
+    vec![buzz(Buzz::Set), Effect::Persist { career: s.career.clone() }]
 }
 
 /// Move to the next exercise; false when the mission has none left.
@@ -315,6 +316,8 @@ fn connect_health(s: &mut State) -> Vec<Effect> {
 
 fn host(s: &mut State, event: HostEvent) -> Vec<Effect> {
     match event {
+        // A late launch-time "Unknown" must not cancel a request in flight.
+        HostEvent::HealthAccess { access: HealthAccess::Unknown } if s.health == HealthAccess::Requesting => vec![],
         HostEvent::HealthAccess { access } => {
             s.health = access;
             if access == HealthAccess::Authorized { vec![Effect::ReadHealth] } else { vec![] }
@@ -328,6 +331,10 @@ fn host(s: &mut State, event: HostEvent) -> Vec<Effect> {
 }
 
 fn workout_saved(s: &mut State, ok: bool, message: String) -> Vec<Effect> {
+    // Only the run currently waiting on HealthKit takes the answer.
+    if s.save != SaveStatus::Saving {
+        return vec![];
+    }
     if ok {
         s.save = SaveStatus::Saved;
         vec![buzz(Buzz::Success), Effect::ReadHealth]
