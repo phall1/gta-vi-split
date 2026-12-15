@@ -1,0 +1,405 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		431387EB7262E1CFC79B125E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D2A57DC1D883FD21FB995169;
+			remoteInfo = GTAVISplit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		7F6D01D6546BCD07518D8398 /* GTAVISplit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GTAVISplit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7EE7EFBA8A561B7B182884CC /* GTAVISplitUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GTAVISplitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF2B8CF35D82091924F32330 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0E5E02277A5D4892F8191548 /* GTAVISplit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GTAVISplit.entitlements; sourceTree = "<group>"; };
+		CEBD3702608361F67EB2CFB0 /* Bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Bridge.h; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		721FEBA5BCBB1F89C30DC44B /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		DC65ED85ABAECF116B10613A /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E1C3EC1073D8BBB84C48A41E = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		200B6C16E95343704B7B7222 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		71DC27D9F8E3B109C877BFC4 = {
+			isa = PBXGroup;
+			children = (
+				721FEBA5BCBB1F89C30DC44B /* App */,
+				DC65ED85ABAECF116B10613A /* UITests */,
+				D5B807729C9161D8C6C93C82 /* Config */,
+				113236722DEE1DC96F378B9D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D5B807729C9161D8C6C93C82 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				CEBD3702608361F67EB2CFB0 /* Bridge.h */,
+				0E5E02277A5D4892F8191548 /* GTAVISplit.entitlements */,
+				AF2B8CF35D82091924F32330 /* Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		113236722DEE1DC96F378B9D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7F6D01D6546BCD07518D8398 /* GTAVISplit.app */,
+				7EE7EFBA8A561B7B182884CC /* GTAVISplitUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D2A57DC1D883FD21FB995169 /* GTAVISplit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF7259B0DCBBE475EAB9296F /* Build configuration list for PBXNativeTarget "GTAVISplit" */;
+			buildPhases = (
+				83D2957D4FB45E3212B0A03E /* Build Rust (split-app) */,
+				6B366E3A6159DC0A46CE6169 /* Sources */,
+				E1C3EC1073D8BBB84C48A41E /* Frameworks */,
+				0A51CF8B8D81EA239F6C3E2D /* Resources */,
+				FB58ED0AB97CBCB430283658 /* Apply brand.rs name */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				721FEBA5BCBB1F89C30DC44B /* App */,
+			);
+			name = GTAVISplit;
+			productName = GTAVISplit;
+			productReference = 7F6D01D6546BCD07518D8398 /* GTAVISplit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DC3EB1903149DF4630720E2A /* GTAVISplitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70847A3BC4CB475BE5AF1DBF /* Build configuration list for PBXNativeTarget "GTAVISplitUITests" */;
+			buildPhases = (
+				02F0AD5398F716AC48C0B317 /* Sources */,
+				200B6C16E95343704B7B7222 /* Frameworks */,
+				675256F521AB5B3812012F7C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2254342BECCEAFBD04538E0A /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				DC65ED85ABAECF116B10613A /* UITests */,
+			);
+			name = GTAVISplitUITests;
+			productName = GTAVISplitUITests;
+			productReference = 7EE7EFBA8A561B7B182884CC /* GTAVISplitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					D2A57DC1D883FD21FB995169 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					DC3EB1903149DF4630720E2A = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = D2A57DC1D883FD21FB995169;
+					};
+				};
+			};
+			buildConfigurationList = CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "GTAVISplit" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 71DC27D9F8E3B109C877BFC4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 113236722DEE1DC96F378B9D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D2A57DC1D883FD21FB995169 /* GTAVISplit */,
+				DC3EB1903149DF4630720E2A /* GTAVISplitUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0A51CF8B8D81EA239F6C3E2D = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		675256F521AB5B3812012F7C = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		83D2957D4FB45E3212B0A03E /* Build Rust (split-app) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build Rust (split-app)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec \"$PROJECT_DIR/../scripts/build-rust.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		FB58ED0AB97CBCB430283658 /* Apply brand.rs name */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Apply brand.rs name";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "exec \"$PROJECT_DIR/../scripts/brand-plist.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6B366E3A6159DC0A46CE6169 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		02F0AD5398F716AC48C0B317 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2254342BECCEAFBD04538E0A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D2A57DC1D883FD21FB995169 /* GTAVISplit */;
+			targetProxy = 431387EB7262E1CFC79B125E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		27215BEB910BA504F03CFB6F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		2FDC84E905F8E643EE1884BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		9E60222BBDDBF3C36984A2D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/GTAVISplit.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/../target/$(RUST_TARGET)/debug");
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = ("-lsplit_app", "-lobjc", "-liconv", "-framework", "UIKit", "-framework", "QuartzCore", "-framework", "Metal", "-framework", "CoreText", "-framework", "CoreGraphics", "-framework", "CoreFoundation", "-framework", "Foundation", "-framework", "Security", "-framework", "UniformTypeIdentifiers", "-framework", "HealthKit");
+				PRODUCT_BUNDLE_IDENTIFIER = com.nophux.gtavisplit;
+				PRODUCT_NAME = GTAVISplit;
+				"RUST_TARGET[sdk=iphoneos*]" = aarch64-apple-ios;
+				"RUST_TARGET[sdk=iphonesimulator*]" = aarch64-apple-ios-sim;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OBJC_BRIDGING_HEADER = Config/Bridge.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		7A9BB77CD0C646DCDC0744FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/GTAVISplit.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				LIBRARY_SEARCH_PATHS = ("$(inherited)", "$(PROJECT_DIR)/../target/$(RUST_TARGET)/release");
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = ("-lsplit_app", "-lobjc", "-liconv", "-framework", "UIKit", "-framework", "QuartzCore", "-framework", "Metal", "-framework", "CoreText", "-framework", "CoreGraphics", "-framework", "CoreFoundation", "-framework", "Foundation", "-framework", "Security", "-framework", "UniformTypeIdentifiers", "-framework", "HealthKit");
+				PRODUCT_BUNDLE_IDENTIFIER = com.nophux.gtavisplit;
+				PRODUCT_NAME = GTAVISplit;
+				"RUST_TARGET[sdk=iphoneos*]" = aarch64-apple-ios;
+				"RUST_TARGET[sdk=iphonesimulator*]" = aarch64-apple-ios-sim;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OBJC_BRIDGING_HEADER = Config/Bridge.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		02264E9FA2DD9BF003D257F8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nophux.gtavisplit.uitests;
+				PRODUCT_NAME = GTAVISplitUITests;
+				TEST_TARGET_NAME = GTAVISplit;
+			};
+			name = Debug;
+		};
+		257E9A1A4A87A06E0FA0D4AE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nophux.gtavisplit.uitests;
+				PRODUCT_NAME = GTAVISplitUITests;
+				TEST_TARGET_NAME = GTAVISplit;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CE36D6306C17890370B358E3 /* Build configuration list for PBXProject "GTAVISplit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27215BEB910BA504F03CFB6F /* Debug */,
+				2FDC84E905F8E643EE1884BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF7259B0DCBBE475EAB9296F /* Build configuration list for PBXNativeTarget "GTAVISplit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9E60222BBDDBF3C36984A2D9 /* Debug */,
+				7A9BB77CD0C646DCDC0744FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70847A3BC4CB475BE5AF1DBF /* Build configuration list for PBXNativeTarget "GTAVISplitUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02264E9FA2DD9BF003D257F8 /* Debug */,
+				257E9A1A4A87A06E0FA0D4AE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

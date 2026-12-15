@@ -36,12 +36,12 @@ final class RustBridge {
     private func perform(_ effect: [String: Any]) {
         switch effect["type"] as? String {
         case "request_health_access":
-            Task { await post(await health.requestAccess()) }
+            Task { post(await health.requestAccess()) }
         case "read_health":
-            Task { await post(await health.read()) }
+            Task { post(await health.read()) }
         case "save_workout":
             guard let w = effect["workout"] as? [String: Any], let workout = WorkoutExport(w) else { return }
-            Task { await post(await health.save(workout)) }
+            Task { post(await health.save(workout)) }
         case "open_settings":
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url)
