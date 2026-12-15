@@ -1,0 +1,18 @@
+[package]
+name = "split-app"
+description = "Rune view + effect adapter for GTA VI Split, built as an iOS static library and a headless macOS binary."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[[bin]]
+name = "split-app"
+path = "src/main.rs"
+
+[dependencies]
+split-core = { path = "../split-core" }
+rune.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,153 @@
+//! The Effect UI adapter: a thin layer between the pure core (`split-core`)
+//! and the world.
+//!
+//! - **Rune** draws `view(&State)` and turns taps into `Intent`s.
+//! - **`AppState::send`** runs `split_core::update` and interprets the returned
+//!   `Effect`s: haptics go to Rune (`Tx::haptic`, which UIKit performs), the
+//!   career goes to a JSON file, and HealthKit work goes to the native host
+//!   through [`host`]'s queues.
+//! - In tests and headless renders the host is a **fake** that records
+//!   effects, and the clock is frozen, so a scene renders the same pixels on
+//!   every run.
+
+pub mod host;
+pub mod storage;
+pub mod view;
+
+use rune::{App, AppSpec, Haptic, HapticOutcome, ImpactStrength, Tx};
+use split_core::{Buzz, Effect, Intent, State, scenes};
+
+/// Where effects go.
+#[derive(Debug, Default)]
+pub enum Host {
+    /// The iOS app: HealthKit via Swift, career on disk, a real clock.
+    Native { epoch: f64 },
+    /// Tests and `--scene` renders: effects are recorded, nothing leaves the process.
+    #[default]
+    Fake,
+}
+
+#[derive(Debug, Default)]
+pub struct AppState {
+    pub core: State,
+    pub host: Host,
+    /// Effects the fake host received, in order.
+    pub recorded: Vec<Effect>,
+    last_tick: f64,
+}
+
+impl AppState {
+    /// A named scene from `split_core::scenes` with a fake host.
+    pub fn scene(name: &str) -> Self {
+        let core = scenes::scene(name).unwrap_or_else(|| panic!("no scene named {name}"));
+        AppState { core, ..Default::default() }
+    }
+
+    /// The real app: load the career, start the clock, ask the host what HealthKit says.
+    pub fn native() -> Self {
+        let epoch = now_unix();
+        let core = State::new(storage::load().unwrap_or_default(), epoch);
+        AppState { core, host: Host::Native { epoch }, recorded: Vec::new(), last_tick: 0.0 }
+    }
+
+    /// Run one intent through the core and interpret its effects.
+    pub fn send(&mut self, tx: &mut Tx, intent: Intent) {
+        for effect in split_core::update(&mut self.core, intent) {
+            self.perform(tx, effect);
+        }
+    }
+
+    fn perform(&mut self, tx: &mut Tx, effect: Effect) {
+        if let Effect::Haptic { buzz } = effect {
+            tx.haptic(haptic(buzz));
+        }
+        match (&self.host, effect) {
+            (Host::Fake, e) => self.recorded.push(e),
+            (Host::Native { .. }, Effect::Haptic { .. }) => {}
+            (Host::Native { .. }, Effect::Persist { career }) => storage::save(&career),
+            (Host::Native { .. }, e) => host::emit(e),
+        }
+    }
+
+    /// Per frame: drain host answers and advance the clock while something is counting.
+    fn poll(&mut self, t: f64, tx: &mut Tx) -> bool {
+        let mut changed = false;
+        for event in host::drain() {
+            self.send(tx, Intent::Host(event));
+            changed = true;
+        }
+        let Host::Native { epoch } = self.host else { return changed };
+        let counting = self.core.session.as_ref().is_some_and(|w| w.rest.is_some());
+        if counting || t - self.last_tick >= 30.0 {
+            self.last_tick = t;
+            self.send(tx, Intent::Tick(epoch + t));
+            changed = true;
+        }
+        if counting {
+            tx.wake_after(std::time::Duration::from_millis(250));
+        }
+        changed
+    }
+}
+
+pub fn haptic(buzz: Buzz) -> Haptic {
+    match buzz {
+        Buzz::Tap => Haptic::Impact(ImpactStrength::Light),
+        Buzz::Step => Haptic::Selection,
+        Buzz::Set => Haptic::Impact(ImpactStrength::Heavy),
+        Buzz::Success => Haptic::Notify(HapticOutcome::Success),
+        Buzz::Warning => Haptic::Notify(HapticOutcome::Warning),
+        Buzz::Failure => Haptic::Notify(HapticOutcome::Error),
+    }
+}
+
+fn now_unix() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
+}
+
+/// One entry per `split_core::scenes::SCENES` name, so `--scene NAME` and
+/// `--list-scenes` work on the headless binary. A test keeps the lists equal.
+macro_rules! scene_table {
+    ($($name:literal),* $(,)?) => {
+        &[$(($name, |s: &mut AppState| *s = AppState::scene($name))),*]
+    };
+}
+
+pub static SCENE_TABLE: &[(&str, fn(&mut AppState))] = scene_table![
+    "boot", "phone-new", "phone", "phone-five-stars", "missions", "briefing", "workout-start",
+    "workout", "rest", "bail-confirm", "passed", "passed-saving", "passed-offline",
+    "passed-save-failed", "wasted", "rap-sheet-empty", "rap-sheet", "health-connect",
+    "health-requesting", "health-denied", "health-unavailable", "health-empty", "health",
+];
+
+/// The iPhone 17 Pro in points.
+pub const PHONE: (f32, f32) = (402.0, 874.0);
+
+fn spec(init: fn() -> AppState) -> AppSpec<AppState> {
+    AppSpec {
+        scenes: SCENE_TABLE,
+        poll: Some(|s, t, tx| s.poll(t, tx)),
+        ..AppSpec::new(split_core::brand::APP_NAME, PHONE, init, view::view)
+    }
+}
+
+/// The headless/desktop app (fake host, frozen clock) used for `--snap` and `--scene`.
+pub fn preview_app() -> App<AppState> {
+    App::new(spec(|| AppState::scene("boot")))
+}
+
+/// The real app, as the iOS host embeds it.
+pub fn native_app() -> App<AppState> {
+    App::new(spec(AppState::native))
+}
+
+/// C entry for the Swift host: an owned (+1) `RuneView *` (`UIView *`).
+#[cfg(target_os = "ios")]
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+pub extern "C" fn gvs_create_view() -> *mut std::ffi::c_void {
+    rune::ios::view_app(native_app())
+}
+
+#[cfg(test)]
+mod tests;

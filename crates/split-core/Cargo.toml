@@ -1,0 +1,10 @@
+[package]
+name = "split-core"
+description = "Pure state -> intent -> effect core of GTA VI Split. No UI, no platform, no I/O."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

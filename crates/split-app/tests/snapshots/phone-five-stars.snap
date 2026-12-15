@@ -1,0 +1,66 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #phone
+text       18,  70  106x16   "VIBE CITY"
+text       18,  88  106x22   #rank "Street Spotter"
+text      277,  70  107x31   #cash "$112,080"
+img       258, 105  126x28   #stars [Wanted level 5 of 5]
+text      258, 105   23x28   "★"
+text      284, 105   23x28   "★"
+text      310, 105   23x28   "★"
+text      335, 105   23x28   "★"
+text      361, 105   23x28   "★"
+button     18, 146  366x120  #next-mission [Next mission: Beach Patrol]
+text       36, 164  330x16   "NEXT MISSION · VI · 27 MIN"
+text       36, 186  330x37   "Beach Patrol"
+text       36, 229  330x19   "Core + conditioning · abs, lungs, ego"
+group      18, 280  366x97   #wanted
+text       34, 296  334x16   "WANTED LEVEL · 5/5"
+text       34, 320  334x41   "FIVE STARS. The fitness SWAT team is rappelling in. Start a mission NOW."
+button     18, 391  366x83   #radio [Radio: TALK PROTEIN 1050 AM. Tap to change station]
+text       32, 416   22x33   "◉"
+text       66, 405  272x16   "TALK PROTEIN 1050 AM"
+text       66, 423  272x19   "♪ Ad: Gator Jerky, now 40% less gator"
+text       66, 444  272x16   "Callers argue about creatine for four hours"
+text      350, 420   20x25   "⏭"
+button     18, 488   92x85   #app-missions [MISSIONS]
+text       55, 501   18x38   "✦"
+text       37, 558   53x15   "MISSIONS"
+button    110, 488   92x85   #app-rap [RAP SHEET]
+text      142, 501   26x38   "☰"
+text      127, 558   57x15   "RAP SHEET"
+button    201, 488   92x85   #app-health [HEALTH]
+text      231, 501   31x38   "♥"
+text      226, 558   41x15   "HEALTH"
+button    293, 488   92x85   #app-tips [TIPS]
+text      330, 501   16x38   "?"
+text      327, 558   23x15   "TIPS"
+text       18, 587  366x35   #home-tip "TIP: Spotters are like getaway drivers. Pick one who won't leave you pinned under the bar."
+text       18, 636  366x16   "Days you've trained while waiting for the big release: 5"
+--- pixels
+1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834 1c0834
+200938 200938 200938 200938 200938 200938 200938 200938 200938 200938 200938 200938
+2f2953 364065 37284f 351f48 24093c 24093c 24093c 24093c 26393e 243c3a 295142 262c3e
+2f1344 361c47 3b224b 321845 280a40 280a40 280a40 301444 4d3759 3f274e 412a4f 3c224e
+2c0b43 3b134b 40154c 43144d 49164d 4e174e 50154f 551750 5b1850 601a51 651b51 3b0f45
+330d4a 6e4660 70405a 764562 7a4564 7f435f 792163 822364 8b2665 952966 9e2b67 59174e
+380e4c 624166 613e60 62315e 694060 6f3860 802364 892564 922865 9b2a66 a52d67 5e1851
+360d47 562560 5a225d 662b64 6e3066 712b61 792e63 813367 852c5f 8a2659 92285a 50144a
+370f4e 300e39 2d0e39 2b0e39 280d39 240d39 240d39 240d39 240d39 240d39 240d39 370f4e
+330f4a 52304d 4b2d4a 492d4b 432d4b 3e2f4d 3f304f 3b2c4c 3c2d4c 251539 1d0d33 330f4a
+360f4d 423351 443552 362747 3f304f 3a2b4b 40314f 3e2f4e 2b1b3e 1d0d33 1d0d33 350f4c
+46105b 36104a 36104a 36104a 36104a 36104a 36104a 36104a 36104a 36104a 36104a 45105a
+42114d 400e38 3d4662 3f4a66 3c415e 384562 3f2543 402744 3f2543 3b2240 351a3e 42114d
+4d1450 300c2f 3e2043 3c1f42 3b1d40 3c1f41 3c1e41 3a1c3f 3c1f41 2e0f31 2b0b2d 4c144f
+711c63 921f66 8a1f64 71225b 9a454b 7d2d56 771a53 8e1844 6f1b5a 542f85 4e3590 701c63
+7c2062 dc347b c8276f 923652 e58b4f ac4d46 9c1940 d9656d 8b1b4e 3f52c2 486ee1 781f5f
+8d2566 aa4175 a33a71 923065 ae5d5f 9a3f63 92295d a53b5a 8c235f 723780 6d418b 8d2565
+9e316e a03874 a03a76 a03a75 a13b77 a13d78 a03975 a03874 a03974 a03975 a03974 9d2d6a
+ac3770 ad3e77 ad3e77 ad3e77 ad3d76 ae3f78 ab336d a92e68 a92e68 a92e68 a92e68 a92e68
+b83b70 b94175 b93f73 b94276 b94276 b94276 b94075 b94276 b94276 b93f73 b73469 b73469
+c24063 c24063 c24063 c24063 c24063 c24063 c24063 c24063 c24063 c24063 c24063 c24063
+cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c cd4d5c
+d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55 d85b55
+e3684e e3684e e3684e e3684e e3684e e3684e e3684e e3684e e3684e e3684e e3684e e3684e
+ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547 ee7547
+f98340 f98340 f98340 f98340 f98340 f98340 f98340 f98340 f98340 f98340 f98340 f98340
