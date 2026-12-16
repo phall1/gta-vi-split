@@ -1,12 +1,10 @@
 # GTA VI Split
 
-**Six lifts. Six days. One phone.**
+A gym app for iPhone that lives on a character's in-game phone. The screen is an original handset: bezel, status bar with a clock and wanted stars, soft keys, an app grid. Its workout app, **Splitster**, opens on today's lift; one tap on LOG SET logs a set with weight and reps prefilled from last time and starts the rest timer. Your coach texts you in **Gainzline**. Finished sessions are saved to Apple Health as strength workouts.
 
-A gym app that lives on a character's in-game phone, for iPhone. The whole screen is an original handset: bezel, status bar with a clock and wanted stars, soft keys, an app grid. The workout app on it, **Splitster**, opens straight to today's lift; **one tap on LOG SET** logs a set with weight and reps prefilled from last time and starts the rest timer. Your coach texts you in **Gainzline**. Finished sessions are saved to Apple Health as strength workouts. Workouts are not missions; there's nothing to win.
+The default split is six lifts on three pieces of gear: squat, bench press, deadlift, pull-up, kettlebell swing and barbell row, with a barbell, a kettlebell and a pull-up bar. Lifts and equipment are data ([`program.rs`](crates/split-core/src/program.rs)), so more can be added without touching anything else.
 
-The default split is six lifts on three pieces of gear: squat, bench press, deadlift, pull-up, kettlebell swing and barbell row, on a barbell, a kettlebell and a pull-up bar. Lifts and equipment are data ([`program.rs`](crates/split-core/src/program.rs)), so more can be added without touching anything else.
-
-It's a meme app with a second job: showing what [phux](https://github.com/no-phux/phux)'s stack, the [Rune](https://github.com/anomalyco/rune) native UI framework behind a thin Effect-style adapter, can do. No accounts, no backend, no analytics, no third-party SaaS.
+The app doubles as a demo of [phux](https://github.com/no-phux/phux)'s stack: the [Rune](https://github.com/anomalyco/rune) native UI framework behind a thin Effect-style adapter. There are no accounts, backend, analytics or third-party SaaS.
 
 > **Unaffiliated parody.** Not made, endorsed or noticed by any game studio. All art, copy, place names and characters are original. No third-party game logos, fonts, screenshots, music or footage are used. The name and tagline live in one file, [`crates/split-core/src/brand.rs`](crates/split-core/src/brand.rs), so they can be swapped in one line.
 
@@ -29,11 +27,11 @@ It's a meme app with a second job: showing what [phux](https://github.com/no-phu
 | 5 · Hinge | Deadlift 5×3, kettlebell swing 5×15, barbell row 3×8 |
 | 6 · Conditioning | Kettlebell swing 10×10, back squat 3×10, pull-up 3×8 |
 
-Equipment: barbell, kettlebell, pull-up bar. Nothing else.
+Equipment: a barbell, a kettlebell and a pull-up bar.
 
 ## Logging a set: 1 tap
 
-Measured: **1 tap from cold launch to a logged set, with the rest timer running.** The phone boots into Splitster on today's lift with weight and reps prefilled from last time (per day and lift), so the first tap is LOG SET. Tapping LOG SET during a rest ends the rest and logs the next set. There are no onboarding screens and no confirmation dialogs: Undo and Finish are soft keys, and the day picker is on the same screen. Three tests check it:
+Measured: **1 tap from cold launch to a logged set, with the rest timer running.** The phone opens on today's lift with weight and reps prefilled from last time (per day and lift), so the first tap is LOG SET. Tapping LOG SET during a rest ends the rest and logs the next set. There are no onboarding screens and no confirmation dialogs; Undo and Finish are soft keys, and the day picker is on the same screen. Three tests check it:
 
 - `cold_launch_to_a_logged_set_is_one_tap` (core, intent replay),
 - `cold_launch_to_a_logged_set_takes_one_tap` (the real Rune view, headless, taps the LOG SET button by its key),
@@ -42,17 +40,17 @@ Measured: **1 tap from cold launch to a logged set, with the rest timer running.
 ## The phone
 
 - **Home:** a Today card (next session, sets, sessions this week) over a 4-column grid of rounded-square icons: Splitster, Gainzline, Record, Health, Skins. The selected app gets a thick yellow ring and its name in a chip; Gainzline shows an unread dot.
-- **Status bar and HUD:** carrier (VIBE CELL), signal, the phone's clock in day-and-time form, battery, and five wanted stars: one per day since your last session.
+- **Status bar and HUD:** carrier (VIBE CELL), signal, the phone's clock as day and time, battery, and five wanted stars, one per day since your last session.
 - **Soft keys:** every app has a feature-phone strip at the bottom (Undo · Finish · Back in Splitster, Back everywhere else).
-- **Gainzline:** coaching arrives as texts, deadpan and short, with in-phone notification banners and a double-pulse haptic. Pre-written reply chips; the coach doesn't read them.
+- **Gainzline:** coaching arrives as short, deadpan texts, with in-phone notification banners and a double-pulse haptic. Replies are pre-written chips; the coach doesn't read them.
 - **Skins:** Chrome (graphite, glossy icons), Candy Shell (coral plastic, washed icons) and Tile (flat blocks on black). Skins change the shell, wallpaper and icons, never the features.
 - **Type:** Rubik, Barlow Condensed and Lilita One, bundled under the SIL Open Font License ([`crates/split-app/fonts/`](crates/split-app/fonts)).
 
-Haptics: a light tick for steppers, a medium tap when an app opens, a heavy thump for a logged set, a double pulse for a text. Sound-free on purpose. Works offline; the only storage is one JSON file on the phone.
+Haptics: a light tick for steppers, a medium tap when an app opens, a heavy thump for a logged set, and a double pulse for a text. The app makes no sound. It works offline, and the only storage is one JSON file on the phone.
 
 ## Run it
 
-Requirements: macOS with Xcode 27 (iOS 26.2 simulator runtime, iPhone 17 Pro), Rust via rustup (the pinned toolchain and iOS targets install from `rust-toolchain.toml`). From a clean clone:
+Requirements: macOS with Xcode 27 (iOS 26.2 simulator runtime, iPhone 17 Pro), and Rust via rustup; the pinned toolchain and iOS targets install from `rust-toolchain.toml`. From a clean clone:
 
 ```sh
 git clone https://github.com/no-phux/gta-vi-split && cd gta-vi-split
@@ -66,7 +64,7 @@ xcrun simctl launch booted com.nophux.gtavisplit
 open -a Simulator
 ```
 
-The Xcode build runs `scripts/build-rust.sh`, which builds the Rust app as a static library for the simulator (or device) slice. The first build compiles Rune and takes a while; after that it's incremental. Opening `ios/GTAVISplit.xcodeproj` in Xcode and pressing Run works too.
+The Xcode build runs `scripts/build-rust.sh`, which builds the Rust app as a static library for the simulator or device slice. The first build compiles Rune and takes a while; after that it's incremental. Opening `ios/GTAVISplit.xcodeproj` in Xcode and pressing Run works too.
 
 End to end on the simulator (fresh install per scenario: the one-tap check, then the real Health sheet with a workout written and read back, then the denied path):
 
@@ -81,14 +79,14 @@ cargo test -p split-app --test snapshots -- --nocapture
 # 23 screen states rendered and checked in 438.86ms
 ```
 
-Every screen state (first launch with the coach's first text, today's lift, rest timer, mid-session, five-star HUD with a nag text, home, home with an unread dot, the coach thread, session saved with Health saved / saving / off / failed, empty and full record, Health connect / waiting / denied / unavailable / empty / full, the Candy Shell and Tile skins, the Skins app) is a named scene in [`split-core/src/scenes.rs`](crates/split-core/src/scenes.rs). Scenes are built by **replaying intents** through the real `update`, never by poking fields, so a scene can only show a state the app can actually reach.
+Every screen state (first launch with the coach's first text, today's lift, rest timer, mid-session, five-star HUD with a nag text, home, home with an unread dot, the coach thread, session saved with Health saved / saving / off / failed, empty and full record, Health connect / waiting / denied / unavailable / empty / full, the Candy Shell and Tile skins, the Skins app) is a named scene in [`split-core/src/scenes.rs`](crates/split-core/src/scenes.rs). Scenes are built by replaying intents through the real `update`, not by poking fields, so every scene is a state the app can reach.
 
-The test renders each scene with Rune's real renderer at iPhone 17 Pro size with the Dynamic Island safe area, no window, no simulator, and compares it with `crates/split-app/tests/snapshots/<scene>.snap`:
+The test renders each scene with Rune's real renderer at iPhone 17 Pro size with the Dynamic Island safe area, without a window or a simulator, and compares it with `crates/split-app/tests/snapshots/<scene>.snap`:
 
 1. the element/accessibility tree (role, label, text, rounded rect) must match exactly, and
 2. a 12×26 colour fingerprint of the pixels must match within a small tolerance (so anti-aliasing doesn't flake, but a colour or layout change fails).
 
-Full PNGs land in `target/scene-snapshots/` for review. Accept a change with `UPDATE_SNAPSHOTS=1 cargo test -p split-app --test snapshots` and review the diff like code. The core's own logic tests run in microseconds. Render any scene by hand:
+Full PNGs land in `target/scene-snapshots/` for review. Accept a change with `UPDATE_SNAPSHOTS=1 cargo test -p split-app --test snapshots` and review the diff like code. The core's logic tests run in microseconds. Render any scene by hand:
 
 ```sh
 cargo run -p split-app -- --list-scenes
@@ -97,9 +95,9 @@ cargo run -p split-app -- --scene gym-rest --snap gym-rest.png --scale 3
 
 ## Agent access: the training log
 
-The phone is the front door. The data is the point: one typed, versioned training log in pure Rust ([`crates/split-core/src/log.rs`](crates/split-core/src/log.rs)), with one API that every client goes through. The phone UI calls it on every tap, the `split` CLI calls it for agents on a Mac, and iOS Shortcuts actions call it on the phone. There is no backend, no account and no network.
+The phone UI is one client of a typed, versioned training log in pure Rust ([`crates/split-core/src/log.rs`](crates/split-core/src/log.rs)). One API serves every client: the phone on each tap, the `split` CLI on a Mac, and iOS Shortcuts on the phone. There is no backend, no account and no network.
 
-**The file.** `split.json`, plain JSON, `"version": 2`. Its JSON Schema is published at [`schema/split.schema.json`](schema/split.schema.json); a test regenerates it from the Rust types and fails if they drift. It holds:
+**The file.** `split.json` is plain JSON with `"version": 2`. Its JSON Schema is published at [`schema/split.schema.json`](schema/split.schema.json); a test regenerates it from the Rust types and fails if they drift. It holds:
 
 - `next_day`: the day number (1-6) the split expects next.
 - `open`: the session in progress, or null.
@@ -107,9 +105,9 @@ The phone is the front door. The data is the point: one typed, versioned trainin
 - Each set is `{at, lift, load, reps}`. Lift ids come from the program: `squat`, `bench`, `deadlift`, `pullup`, `swing`, `row`. Loads are pounds; 0 is bodyweight.
 - `texts`, `unread`, `skin`: the phone's own state.
 
-Times are unix seconds. Everything else is derived, not stored: the program (`program.rs`), the prefill (last time on that day and lift), the rest (the set's time plus the lift's prescribed rest) and PRs (best estimated 1RM per lift). Version 1 saves (`career.json`) are migrated on load: last weights and reps, texts and session dates carry over; v1 kept no per-set records, so old sessions come over without their sets. A file from a newer version is refused, never rewritten.
+Times are unix seconds. Everything else is derived, not stored: the program (`program.rs`), the prefill (last time on that day and lift), the rest (the set's time plus the lift's prescribed rest) and PRs (best estimated 1RM per lift). Version 1 saves (`career.json`) are migrated on load: last weights and reps, texts and session dates carry over. v1 kept no per-set records, so old sessions come over without their sets. A file from a newer version is refused, never rewritten.
 
-**On a Mac (or any agent with a shell): the `split` CLI.**
+**On a Mac, or any agent with a shell: the `split` CLI.**
 
 ```sh
 cargo install --path crates/split-core     # or: cargo run -q -p split-core --bin split -- today
@@ -127,7 +125,7 @@ Every command prints JSON. Errors print `{"error": "day_locked", "message": "…
 
 **On the phone: Shortcuts.** Five App Intents: Get Today's Lift, Log a Set (optional weight and reps), Get Training History, Export Training Log (a `split.json` file) and Import Training Log. Siri phrases are registered for the first three. They send the same requests, as JSON, through one C function (`gvs_agent`) into the same `TrainingLog::handle`. If the app is open, it reloads on its next frame. Export on the phone and import on the Mac (or the other way round) to move the log between them.
 
-**Proof (done criterion 10).** `crates/split-core/tests/agent_cli.rs` runs the real `split` binary against a fresh file:
+**Tested.** `crates/split-core/tests/agent_cli.rs` runs the real `split` binary against a fresh file:
 
 1. It reads today (Day 1 · Bench, 135 × 5) and logs a set (the rest ends 150 s later).
 2. It logs another set at 140 × 4 and sees the next set prefilled at 140.
@@ -138,7 +136,7 @@ The UI isn't involved at all. `the_log_api_runs_a_session_without_the_ui` checks
 
 ## How this uses Rune + Effect UI (and where it doesn't)
 
-The design follows the approach [@makisuo described](https://x.com/makisuo/status/2132451063848689931): put the UI behind a thin Effect adapter, make every app state a named value, and render all of them headlessly in seconds. The phux swarm's decision was native Rust: **state → intent → effects**, fake-host snapshots, no WebView, and no simulator needed for logic tests.
+The design follows the approach [@makisuo described](https://x.com/makisuo/status/2132451063848689931): put the UI behind a thin Effect adapter, make every app state a named value, and render all of them headlessly in seconds. The phux swarm chose native Rust: **state → intent → effects**, fake-host snapshots, no WebView, and no simulator for logic tests.
 
 ```
  tap (Rune) ─┐                                    ┌─► Haptic ──► Rune Tx::haptic ──► UIKit feedback generators
@@ -151,9 +149,9 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
  split CLI / Shortcuts ─► Request ─► TrainingLog::handle ─► split.json   (update() calls the same TrainingLog methods)
 ```
 
-- **`crates/split-core`**: everything the app *is*. The training log and its API (`log.rs`), the program, then the phone's `State`, `Intent`, `Effect` and `update()`, the copy and the scenes. `update()` changes training data only through the log's API. No clock (time arrives as `Intent::Tick`), no UI, no platform; the only I/O is the 40-line file adapter `store.rs` and the `split` CLI binary. 20 unit tests plus the CLI test.
-- **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the training log goes to disk and HealthKit work goes to Swift. Built as a `staticlib` for iOS and a binary for headless macOS rendering.
-- **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code. `AgentIntents.swift` is the Shortcuts actions. The ABI is five functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
+- **`crates/split-core`**: the app's core. The training log and its API (`log.rs`), the program, then the phone's `State`, `Intent`, `Effect` and `update()`, the copy and the scenes. `update()` changes training data only through the log's API. There is no clock (time arrives as `Intent::Tick`), no UI and no platform; the only I/O is the 40-line file adapter `store.rs` and the `split` CLI binary. 20 unit tests plus the CLI test.
+- **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the training log goes to disk and HealthKit work goes to Swift. It builds as a `staticlib` for iOS and a binary for headless macOS rendering.
+- **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code, and `AgentIntents.swift` holds the Shortcuts actions. The ABI is five functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
 - **Artwork** (icon, launch mark, App Store screenshots, promo captions) is drawn by Rune too: `cargo run -p split-app --example art`.
 - **UI tests**: Rune exposes its AccessKit tree to UIKit accessibility, so XCUITest finds and taps Rune-drawn buttons by label, the same way VoiceOver does.
 
@@ -171,7 +169,7 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
 
 ## Promo clips
 
-Three vertical clips in [`promo/clips/`](promo/clips), cut from real simulator recordings in the style of Anomaly's launch videos: they open mid-action, the app's own copy carries the jokes, cuts are hard, and they end on a plain black card. See [`promo/STYLE-NOTES.md`](promo/STYLE-NOTES.md) for the research and [`promo/SCRIPTS.md`](promo/SCRIPTS.md) for shot lists. Rebuild them with `promo/record.sh && promo/build.sh`. None of them has been posted anywhere.
+Three vertical clips in [`promo/clips/`](promo/clips), cut from real simulator recordings in the style of Anomaly's launch videos: they open mid-action, the app's own copy carries the jokes, the cuts are abrupt, and each ends on a plain black card. See [`promo/STYLE-NOTES.md`](promo/STYLE-NOTES.md) for the research and [`promo/SCRIPTS.md`](promo/SCRIPTS.md) for shot lists. Rebuild them with `promo/record.sh && promo/build.sh`. None of them has been posted anywhere.
 
 ## Layout
 
