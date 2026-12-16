@@ -185,14 +185,14 @@ fn tapping_through_a_session_saves_it() {
     assert!(rt.find("rest").is_some(), "rest timer shows after a set");
     tap(&mut rt, "log-set");
     tap(&mut rt, "soft-undo");
-    assert_eq!(rt.state.core.session.as_ref().unwrap().sets_done(), 1);
+    assert_eq!(rt.state.core.sets_done(), 1);
     tap(&mut rt, "soft-finish");
     assert!(rt.find("summary-title").is_some());
     tap(&mut rt, "soft-back");
     tap(&mut rt, "icon-gainzline");
     assert!(rt.find("thread").is_some());
     tap(&mut rt, "reply-0");
-    assert!(rt.state.core.career.texts.last().is_some_and(|t| t.mine));
+    assert!(rt.state.core.log.texts.last().is_some_and(|t| t.mine));
     let fx: Vec<_> = rt.state.recorded.iter().map(|e| format!("{e:?}")).collect();
     assert!(fx.iter().any(|e| e.starts_with("Persist")), "{fx:?}");
 }
@@ -211,9 +211,9 @@ fn cold_launch_to_a_logged_set_takes_one_tap() {
     rt.pointer_up(x, y);
     taps += 1;
     rt.frame(1.0 / 60.0);
-    let w = rt.state.core.session.as_ref().unwrap();
-    assert_eq!(w.sets_done(), 1);
-    assert!(w.rest.is_some() && rt.find("rest-clock").is_some(), "rest timer running and on screen");
+    assert_eq!(rt.state.core.sets_done(), 1);
+    assert_eq!(rt.state.core.log.open.as_ref().unwrap().sets.len(), 1, "logged through the training log's API");
+    assert!(rt.state.core.gym.as_ref().unwrap().rest.is_some() && rt.find("rest-clock").is_some(), "rest timer running and on screen");
     assert!(taps <= 2);
     println!("cold launch to a logged set: {taps} tap(s)");
 }

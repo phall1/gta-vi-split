@@ -18,7 +18,7 @@ fn ago(now: f64, at: f64) -> String {
 }
 
 pub fn page(s: &State, safe: [f32; 4]) -> El {
-    let thread = s.career.texts.iter().enumerate().rev().take(30).collect::<Vec<_>>();
+    let thread = s.log.texts.iter().enumerate().rev().take(30).collect::<Vec<_>>();
     let mut list = col().key("thread").w_full().gap(10.0).pb(10.0);
     for (i, t) in thread.into_iter().rev() {
         let bubble = col()
@@ -35,7 +35,7 @@ pub fn page(s: &State, safe: [f32; 4]) -> El {
         let line = if t.mine { row().w_full().justify_end().items_end().gap(6.0).child(stamp).child(bubble) } else { row().w_full().items_end().gap(6.0).child(bubble).child(stamp) };
         list = list.child(line);
     }
-    if s.career.texts.is_empty() {
+    if s.log.texts.is_empty() {
         list = list.child(text("No messages.").font(body(15.0)).color(Palette::FOG()));
     }
     // Pre-written replies, like an in-game phone. Coach doesn't read them.

@@ -69,6 +69,11 @@ final class RustBridge {
         post(["type": "clock", "utc_offset": TimeZone.current.secondsFromGMT()])
     }
 
+    /// A Shortcuts action changed the log: draw the reload now if the phone is on screen.
+    func wake() {
+        if let p = pointer { rune_ios_view_wake(p) }
+    }
+
     /// Hand one HostEvent to Rust and wake Rune so poll() picks it up this frame.
     func post(_ event: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: event),

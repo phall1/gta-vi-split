@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrainingLog",
+  "description": "The whole save file.",
+  "type": "object",
+  "properties": {
+    "next_day": {
+      "description": "The day number (1-6) the split expects next.",
+      "type": "integer",
+      "format": "uint8",
+      "default": 1,
+      "maximum": 255,
+      "minimum": 0
+    },
+    "open": {
+      "description": "The session in progress, if a set has been logged since the last finish.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Session"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sessions": {
+      "description": "Finished sessions, oldest first.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Session"
+      }
+    },
+    "skin": {
+      "$ref": "#/$defs/Skin",
+      "default": "Chrome"
+    },
+    "texts": {
+      "description": "The coach's text thread, oldest first.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Text"
+      }
+    },
+    "unread": {
+      "description": "Texts not yet read on the phone.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 0,
+      "minimum": 0
+    },
+    "version": {
+      "description": "Always [`SCHEMA_VERSION`] when written.",
+      "type": "integer",
+      "format": "uint32",
+      "default": 2,
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "HealthSync": {
+      "description": "Where a finished session stands with Apple Health.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "saved",
+            "failed"
+          ]
+        },
+        {
+          "description": "Not written: Health isn't connected, or the session was logged off the phone.",
+          "type": "string",
+          "const": "off"
+        },
+        {
+          "description": "Handed to HealthKit, no answer yet.",
+          "type": "string",
+          "const": "pending"
+        }
+      ]
+    },
+    "Session": {
+      "description": "One gym session: a day of the split and the sets logged in it.",
+      "type": "object",
+      "properties": {
+        "day": {
+          "description": "Day number (1-6).",
+          "type": "integer",
+          "format": "uint8",
+          "default": 0,
+          "maximum": 255,
+          "minimum": 0
+        },
+        "ended_at": {
+          "description": "Unix seconds; absent while the session is open.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "energy_kcal": {
+          "description": "Estimated active energy, written to Apple Health.",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "health": {
+          "$ref": "#/$defs/HealthSync",
+          "default": "off"
+        },
+        "sets": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SetEntry"
+          }
+        },
+        "started_at": {
+          "description": "Unix seconds.",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        }
+      }
+    },
+    "SetEntry": {
+      "description": "One logged set.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Unix seconds.",
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "lift": {
+          "description": "Lift id from the program: squat, bench, deadlift, pullup, swing, row.",
+          "type": "string",
+          "default": ""
+        },
+        "load": {
+          "description": "Pounds; 0 means bodyweight.",
+          "type": "number",
+          "format": "float",
+          "default": 0.0
+        },
+        "reps": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 0,
+          "maximum": 255,
+          "minimum": 0
+        }
+      }
+    },
+    "Skin": {
+      "description": "The phone's look. Changes the shell, wallpaper and icons, never the features.",
+      "oneOf": [
+        {
+          "description": "Glossy early-smartphone: graphite body, silver rim, shiny icons.",
+          "type": "string",
+          "const": "Chrome"
+        },
+        {
+          "description": "Coloured plastic: coral shell, warm wallpaper, flat washed icons.",
+          "type": "string",
+          "const": "CandyShell"
+        },
+        {
+          "description": "Flat blocks on black.",
+          "type": "string",
+          "const": "Tile"
+        }
+      ]
+    },
+    "Text": {
+      "description": "One text message in a thread.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "number",
+          "format": "double",
+          "default": 0.0
+        },
+        "body": {
+          "type": "string",
+          "default": ""
+        },
+        "from": {
+          "type": "string",
+          "default": ""
+        },
+        "mine": {
+          "description": "Sent by the phone's owner (right-hand bubble).",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

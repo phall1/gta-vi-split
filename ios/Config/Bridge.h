@@ -15,6 +15,10 @@ char *gvs_take_effects(void);
 // Post one HostEvent as JSON; false if it did not parse.
 bool gvs_post_event(const char *json);
 void gvs_free_string(char *s);
+// The agent door: run one split_core::Request (JSON) against the saved
+// training log, e.g. {"cmd":"log_set"}. Returns {"ok": …} or {"error": code,
+// "message": text}; free with gvs_free_string. Any thread.
+char *gvs_agent(const char *json);
 
 // From Rune's iOS view (rune::ios): schedule a frame so poll() drains events.
 void rune_ios_view_wake(void *view);

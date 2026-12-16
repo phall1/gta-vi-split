@@ -99,3 +99,8 @@ pub static DAYS: [Day; 6] = [
 pub fn day(index: usize) -> &'static Day {
     &DAYS[index % DAYS.len()]
 }
+
+/// A day by its 1-based number; out-of-range numbers wrap around the split.
+pub fn by_number(n: u8) -> &'static Day {
+    day(usize::from(n.max(1)) - 1)
+}

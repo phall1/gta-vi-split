@@ -5,7 +5,6 @@
 //! Today card over a 4-column grid of rounded-square icons.
 
 use rune::{El, TextStyle, Transition, col, el, row, text};
-use split_core::program::day;
 use split_core::{App, Intent, State, brand};
 
 use super::kit::*;
@@ -70,7 +69,7 @@ fn banner(s: &State) -> Option<El> {
         .fill(Palette::CARD())
         .border(2.0, Palette::TEAL())
         .shadow(8.0, 0.0, Palette::INK().alpha(0.6))
-        .child(app_glyph(App::Texts, 34.0, &look(s.career.skin)))
+        .child(app_glyph(App::Texts, 34.0, &look(s.log.skin)))
         .child(
             col()
                 .grow(1.0)
@@ -86,7 +85,7 @@ fn banner(s: &State) -> Option<El> {
 /// any banner. `wallpaper` paints the skin's wallpaper behind the app (the
 /// home screen); apps sit on the plain screen.
 pub fn shell(s: &State, safe: [f32; 4], key: &str, wallpaper: bool, app: El, keys: SoftKeys) -> El {
-    let lk = look(s.career.skin);
+    let lk = look(s.log.skin);
     let [top, right, bottom, left] = safe;
     let mut screen = col().key("screen").w_full().grow(1.0).min_h(0.0).radius(30.0).clip_rounded(30.0).border(2.0, lk.rim);
     screen = if wallpaper { screen.linear_gradient(std::f32::consts::PI, lk.wallpaper) } else { screen.fill(lk.screen) };
@@ -168,7 +167,7 @@ pub fn app_glyph(app: App, size: f32, lk: &Look) -> El {
 }
 
 fn app_icon(s: &State, app: App, lk: &Look) -> El {
-    let badge = if app == App::Texts { s.career.unread } else { 0 };
+    let badge = if app == App::Texts { s.log.unread } else { 0 };
     let mut icon = el().size(68.0, 68.0).center().child(app_glyph(app, 60.0, lk));
     if s.focus == app {
         icon = icon.radius(lk.icon_radius + 4.0).border(3.5, Palette::GOLD()).scale(1.06);
@@ -202,13 +201,13 @@ fn app_icon(s: &State, app: App, lk: &Look) -> El {
 
 /// The Today card: next session, sets left, sessions this week.
 fn today_card(s: &State) -> El {
-    let (d, progress) = match &s.session {
-        Some(w) if !w.log.is_empty() => (w.plan(), format!("{} of {} sets done", w.sets_done(), w.plan().total_sets())),
-        Some(w) => (w.plan(), format!("{} sets · about {} min", w.plan().total_sets(), w.plan().eta_minutes())),
-        None => (day(s.career.next_day), "Up next".to_string()),
+    let d = s.plan();
+    let progress = match s.sets_done() {
+        0 => format!("{} sets · about {} min", d.total_sets(), d.eta_minutes()),
+        n => format!("{n} of {} sets done", d.total_sets()),
     };
     let lifts = d.exercises.iter().map(|e| e.lift).collect::<Vec<_>>().join(" · ");
-    let week = s.career.sessions_this_week(s.now);
+    let week = s.log.sessions_this_week(s.now);
     let face = col()
         .key("today")
         .role("button")
@@ -227,7 +226,7 @@ fn today_card(s: &State) -> El {
 }
 
 pub fn home(s: &State, safe: [f32; 4]) -> El {
-    let lk = look(s.career.skin);
+    let lk = look(s.log.skin);
     let mut grid = col().key("apps").w_full().gap(18.0);
     for chunk in App::ALL.chunks(4) {
         let mut r = row().w_full().gap(8.0);

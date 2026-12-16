@@ -25,51 +25,51 @@ text      279, 155   89x18   "LB MOVED"
 text      279, 175   89x27   "159335"
 text       22, 228  358x18   "SESSIONS"
 group      22, 259  358x808  #history
-group      22, 259  358x60   #run-11
+group      22, 259  358x60   #run-0
 text       34, 271  284x20   "Day 6 · Conditioning"
-text       34, 291  284x16   "16 sets · 24940 lb · 30 min"
+text       34, 291  284x16   "16 sets · 24940 lb · 29 min"
 text      328, 281   40x16   "today"
-group      22, 327  358x60   #run-10
+group      22, 327  358x60   #run-1
 text       34, 339  276x20   "Day 5 · Hinge"
-text       34, 359  276x16   "13 sets · 15675 lb · 36 min"
+text       34, 359  276x16   "13 sets · 15675 lb · 35 min"
 text      320, 349   48x16   "2d ago"
-group      22, 395  358x60   #run-9
+group      22, 395  358x60   #run-2
 text       34, 407  276x20   "Day 4 · Volume"
-text       34, 427  276x16   "12 sets · 17820 lb · 28 min"
+text       34, 427  276x16   "12 sets · 17820 lb · 27 min"
 text      320, 417   48x16   "4d ago"
-group      22, 463  358x60   #run-8
+group      22, 463  358x60   #run-3
 text       34, 475  276x20   "Day 3 · Squat"
-text       34, 495  276x16   "11 sets · 9450 lb · 30 min"
+text       34, 495  276x16   "11 sets · 9450 lb · 29 min"
 text      320, 485   48x16   "6d ago"
-group      22, 531  358x60   #run-7
+group      22, 531  358x60   #run-4
 text       34, 543  276x20   "Day 2 · Pull"
-text       34, 563  276x16   "11 sets · 8550 lb · 29 min"
+text       34, 563  276x16   "11 sets · 8550 lb · 28 min"
 text      320, 553   48x16   "8d ago"
-group      22, 599  358x60   #run-6
+group      22, 599  358x60   #run-5
 text       34, 611  268x20   "Day 1 · Bench"
 text       34, 631  268x16   "12 sets · 11155 lb · 32 min"
 text      312, 621   56x16   "10d ago"
-group      22, 667  358x60   #run-5
+group      22, 667  358x60   #run-6
 text       34, 679  268x20   "Day 6 · Conditioning"
-text       34, 699  268x16   "16 sets · 19130 lb · 30 min"
+text       34, 699  268x16   "16 sets · 19130 lb · 29 min"
 text      312, 689   56x16   "12d ago"
-group      22, 735  358x60   #run-4
+group      22, 735  358x60   #run-7
 text       34, 747  268x20   "Day 5 · Hinge"
-text       34, 767  268x16   "13 sets · 13065 lb · 36 min"
+text       34, 767  268x16   "13 sets · 13065 lb · 35 min"
 text      312, 757   56x16   "14d ago"
-group      22, 803  358x60   #run-3
+group      22, 803  358x60   #run-8
 text       34, 815  268x20   "Day 4 · Volume"
-text       34, 835  268x16   "12 sets · 15420 lb · 28 min"
+text       34, 835  268x16   "12 sets · 15420 lb · 27 min"
 text      312, 825   56x16   "16d ago"
-group      22, 871  358x60   #run-2
+group      22, 871  358x60   #run-9
 text       34, 883  268x20   "Day 3 · Squat"
-text       34, 903  268x16   "11 sets · 7790 lb · 30 min"
+text       34, 903  268x16   "11 sets · 7790 lb · 29 min"
 text      312, 893   56x16   "18d ago"
-group      22, 939  358x60   #run-1
+group      22, 939  358x60   #run-10
 text       34, 951  268x20   "Day 2 · Pull"
-text       34, 971  268x16   "11 sets · 7125 lb · 29 min"
+text       34, 971  268x16   "11 sets · 7125 lb · 28 min"
 text      312, 961   56x16   "20d ago"
-group      22,1007  358x60   #run-0
+group      22,1007  358x60   #run-11
 text       34,1019  268x20   "Day 1 · Bench"
 text       34,1039  268x16   "12 sets · 9215 lb · 32 min"
 text      312,1029   56x16   "22d ago"
@@ -86,21 +86,21 @@ text      185, 850   31x15   "PALMO"
 1f2127 594f2c 1f232b 1e222a 34363b 646566 1e222a 1b1f26 56575b 69696b 595a5d 1f2127
 202122 242421 191b1f 15181e 13161b 16181e 16181e 13161b 15181e 16181e 16181e 1a1c21
 242421 322e20 191b1b 13151a 13151a 13151a 13151a 13151a 13151a 13151a 13151a 191b1f
-1d2025 5f6166 4d5056 606267 606266 57595e 1e222a 1e222a 1e222a 21252d 2f333b 1d2025
+1d2025 5f6166 4d5056 606267 5f6266 57595e 1e222a 1e222a 1e222a 21252d 2f333b 1d2025
 1b1d22 1c1f26 1c1f26 1b1f26 1b1f26 1b1e25 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1d22
-1d2025 5f6166 4d5055 66686c 2e323a 21252d 1e222a 1e222a 1e222a 272b33 2c3039 1d2025
-1b1d22 1e2128 1d2128 1d2128 1d2128 1b1e26 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1d22
-1d2025 5d5f64 4a4d53 5f6166 484b51 21252d 1e222a 1e222a 1e222a 262a32 2c3038 1d2025
-1b1d22 1e2128 1d2027 1e2128 1d2128 1b1e25 1a1d24 1a1d24 1a1d24 1a1d24 1a1d24 1b1d22
+1d2025 5f6166 4d5055 66686c 2f333a 20242c 1e222a 1e222a 1e222a 272b33 2c3039 1d2025
+1b1d22 1e2128 1d2128 1d2128 1d2128 1b1e25 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1d22
+1d2025 5d5f64 4a4d53 5f6166 474a50 20242c 1e222a 1e222a 1e222a 262a32 2c3038 1d2025
+1b1d22 1e2128 1d2027 1e2128 1d2027 1b1e25 1a1d24 1a1d24 1a1d24 1a1d24 1a1d24 1b1d22
 1d2025 5c5e63 4e5156 595b60 30343b 1e222a 1e222a 1e222a 1e222a 272b33 2c3038 1d2025
-1b1d22 1e2229 1e2128 1e2229 1f232a 1a1e25 1a1d24 1a1d24 1a1d24 1a1d24 1a1d24 1b1d22
-1d2025 5a5d61 4c4e54 4a4d53 252932 1e222a 1e222a 1e222a 1e222a 282c34 2c3038 1d2025
-1b1d22 20242b 20232b 1f232a 20242b 1b1e25 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1d22
+1b1d22 1e2229 1e2128 1e2229 1e2229 1a1e25 1a1d24 1a1d24 1a1d24 1a1d24 1a1d24 1b1d22
+1d2025 5a5d61 4c4e54 4a4d53 252a32 1e222a 1e222a 1e222a 1e222a 282c34 2c3038 1d2025
+1b1d22 20242b 20232b 1f232a 21242c 1b1e25 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1d22
 1d2025 5b5d61 4c4f54 585a5f 2b2e36 1e222a 1e222a 1e222a 1e222a 2c3039 2c3039 1d2025
 1b1e22 22252d 20232b 21252c 22252d 1b1f26 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1e22
 1d2025 585b5f 484b50 595b5f 5b5d61 55575b 1e222a 1e222a 1e222a 2b2f37 2c3039 1d2025
-1b1e22 24282f 21252c 23272e 22262d 1d2128 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1e22
-1d2025 575a5e 46494f 5e6064 282c33 1e222a 1e222a 1e222a 1e222a 2a2e36 2c3038 1d2025
+1b1e22 24282f 21252c 23272e 22262d 1d2027 1a1e25 1a1e25 1a1e25 1a1e25 1a1d25 1b1e22
+1d2025 575a5e 46494f 5e6064 282c34 1e222a 1e222a 1e222a 1e222a 2a2e36 2c3038 1d2025
 181b1f 1d2025 1c1f24 1e2126 1d2025 171a1f 13161b 13161b 13161b 13161b 13161b 181b1f
 151619 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 3c2220 251d1e
 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f 222326 212326 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f

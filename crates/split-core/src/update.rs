@@ -8,7 +8,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::copy::{COACH, COACH_DONE, pick};
-use crate::program::{self, DAYS};
+use crate::log::{HealthSync, Session, TrainingLog};
+use crate::program::DAYS;
 use crate::state::*;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -51,6 +52,8 @@ pub enum HostEvent {
     WorkoutSaved { ok: bool, message: String },
     /// The phone's time zone, as seconds east of UTC.
     Clock { utc_offset: f64 },
+    /// An agent changed the log on disk (a Shortcuts action): take its copy.
+    Log { log: Box<TrainingLog> },
 }
 
 /// Haptics by meaning; the adapter maps them to the platform.
@@ -82,7 +85,8 @@ pub struct WorkoutExport {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Effect {
-    Persist { career: Career },
+    /// Write the training log to disk.
+    Persist { log: TrainingLog },
     RequestHealthAccess,
     ReadHealth,
     SaveWorkout { workout: WorkoutExport },
@@ -95,7 +99,7 @@ fn buzz(b: Buzz) -> Effect {
 }
 
 fn persist(s: &State) -> Effect {
-    Effect::Persist { career: s.career.clone() }
+    Effect::Persist { log: s.log.clone() }
 }
 
 pub fn update(s: &mut State, intent: Intent) -> Vec<Effect> {
@@ -104,12 +108,12 @@ pub fn update(s: &mut State, intent: Intent) -> Vec<Effect> {
         Intent::Home => go(s, Screen::Home),
         Intent::Open(app) => open(s, app),
         Intent::PickDay(i) => pick_day(s, i),
-        Intent::LoadStep(d) => with_session(s, |w| w.load = (w.load + d).clamp(0.0, 1500.0)),
-        Intent::RepsStep(d) => with_session(s, |w| w.reps = (i16::from(w.reps) + i16::from(d)).clamp(1, 99) as u8),
+        Intent::LoadStep(d) => with_gym(s, |w| w.load = (w.load + d).clamp(0.0, 1500.0)),
+        Intent::RepsStep(d) => with_gym(s, |w| w.reps = (i16::from(w.reps) + i16::from(d)).clamp(1, 99) as u8),
         Intent::LogSet => log_set(s),
         Intent::UndoSet => undo_set(s),
         Intent::SkipRest => end_rest(s),
-        Intent::ExtendRest => with_session(s, |w| {
+        Intent::ExtendRest => with_gym(s, |w| {
             if let Some(r) = w.rest.as_mut() {
                 r.ends_at += 30.0;
             }
@@ -122,7 +126,7 @@ pub fn update(s: &mut State, intent: Intent) -> Vec<Effect> {
         }
         Intent::Reply(i) => reply(s, i),
         Intent::SetSkin(skin) => {
-            s.career.skin = skin;
+            s.log.skin = skin;
             vec![buzz(Buzz::Step), persist(s)]
         }
         Intent::ConnectHealth => connect_health(s),
@@ -133,7 +137,7 @@ pub fn update(s: &mut State, intent: Intent) -> Vec<Effect> {
 
 fn reply(s: &mut State, i: usize) -> Vec<Effect> {
     let body = crate::copy::REPLIES[i % crate::copy::REPLIES.len()].to_string();
-    s.career.texts.push(Text { from: "Me".into(), body, at: s.now, mine: true });
+    s.log.texts.push(Text { from: "Me".into(), body, at: s.now, mine: true });
     vec![buzz(Buzz::Tap), persist(s)]
 }
 
@@ -147,13 +151,13 @@ fn open(s: &mut State, app: App) -> Vec<Effect> {
     match app {
         App::Skins => go(s, Screen::Skins),
         App::Gym => {
-            if s.session.is_none() {
-                s.session = Some(Session::start(&s.career, s.career.next_day, s.now));
+            if s.gym.is_none() {
+                s.gym = Some(Gym::new(&s.log));
             }
             go(s, Screen::Gym)
         }
         App::Texts => {
-            s.career.unread = 0;
+            s.log.unread = 0;
             s.notice = None;
             let mut fx = go(s, Screen::Texts);
             fx.push(persist(s));
@@ -175,7 +179,7 @@ fn tick(s: &mut State, now: f64) -> Vec<Effect> {
     if s.notice.as_ref().is_some_and(|n| now >= n.until) {
         s.notice = None;
     }
-    let due = s.session.as_ref().and_then(|w| w.rest).is_some_and(|r| now >= r.ends_at);
+    let due = s.gym.as_ref().and_then(|w| w.rest).is_some_and(|r| now >= r.ends_at);
     if due {
         end_rest(s)
     } else {
@@ -183,8 +187,8 @@ fn tick(s: &mut State, now: f64) -> Vec<Effect> {
     }
 }
 
-fn with_session(s: &mut State, f: impl FnOnce(&mut Session)) -> Vec<Effect> {
-    match s.session.as_mut() {
+fn with_gym(s: &mut State, f: impl FnOnce(&mut Gym)) -> Vec<Effect> {
+    match s.gym.as_mut() {
         Some(w) => {
             f(w);
             vec![buzz(Buzz::Step)]
@@ -195,123 +199,98 @@ fn with_session(s: &mut State, f: impl FnOnce(&mut Session)) -> Vec<Effect> {
 
 /// Switch days. Once a set is logged the day is locked in: finish it first.
 fn pick_day(s: &mut State, i: usize) -> Vec<Effect> {
-    let i = i % DAYS.len();
-    let locked = s.session.as_ref().is_some_and(|w| !w.log.is_empty() && w.day != i);
-    if locked {
+    let day = (i % DAYS.len()) as u8 + 1;
+    if day == s.log.current_day() {
+        return vec![buzz(Buzz::Tap)];
+    }
+    if s.log.pick_day(day).is_err() {
         return vec![buzz(Buzz::Warning)];
     }
-    if s.session.as_ref().is_none_or(|w| w.day != i) {
-        s.session = Some(Session::start(&s.career, i, s.now));
-    }
-    vec![buzz(Buzz::Tap)]
+    s.gym = Some(Gym::new(&s.log));
+    vec![buzz(Buzz::Tap), persist(s)]
 }
 
+/// The one tap: log the set through the training log's API, then start the
+/// rest it prescribes. The day's last set finishes the session.
 fn log_set(s: &mut State) -> Vec<Effect> {
-    let now = s.now;
-    let Some(w) = s.session.as_mut() else { return vec![] };
-    w.rest = None;
-    let day = w.plan();
-    let ex = w.current();
-    w.log.push(SetLog { exercise: w.exercise, load: w.load, reps: w.reps });
-    s.career.loads.insert(ex.id.to_string(), w.load);
-    s.career.last.insert(slot_key(day, ex), LastSet { load: w.load, reps: w.reps });
-    w.set += 1;
-    if w.set >= ex.sets && !advance_exercise(w, &s.career) {
-        return finish(s);
+    let Some(g) = s.gym.as_ref() else { return vec![] };
+    let logged = s.log.log_set(s.now, Some(g.load), Some(g.reps));
+    if let Some(done) = logged.finished {
+        return finished(s, done);
     }
-    w.rest = Some(Rest { started_at: now, ends_at: now + f64::from(ex.rest_secs) });
-    // Weights are career data: save them now, not only when the session ends.
+    let mut g = Gym::new(&s.log);
+    g.rest = logged.rest_until.map(|ends_at| Rest { started_at: s.now, ends_at });
+    s.gym = Some(g);
     vec![buzz(Buzz::Set), persist(s)]
 }
 
-/// Move to the next exercise; false when the day has none left.
-fn advance_exercise(w: &mut Session, career: &Career) -> bool {
-    let day = w.plan();
-    if w.exercise + 1 >= day.exercises.len() {
-        return false;
-    }
-    w.exercise += 1;
-    w.set = 0;
-    (w.load, w.reps) = career.prefill(day, &day.exercises[w.exercise]);
-    true
-}
-
 fn undo_set(s: &mut State) -> Vec<Effect> {
-    let Some(w) = s.session.as_mut() else { return vec![] };
-    let Some(last) = w.log.pop() else { return vec![] };
-    w.exercise = last.exercise;
-    w.set = w.log.iter().filter(|l| l.exercise == last.exercise).count() as u8;
-    w.load = last.load;
-    w.reps = last.reps;
-    w.rest = None;
-    vec![buzz(Buzz::Step)]
+    let Ok(set) = s.log.undo_set() else { return vec![] };
+    s.gym = Some(Gym { load: set.load, reps: set.reps, rest: None });
+    vec![buzz(Buzz::Step), persist(s)]
 }
 
 fn end_rest(s: &mut State) -> Vec<Effect> {
-    match s.session.as_mut().and_then(|w| w.rest.take()) {
+    match s.gym.as_mut().and_then(|w| w.rest.take()) {
         Some(_) => vec![buzz(Buzz::Warning)],
         None => vec![],
     }
 }
 
-/// A coarse, honest estimate for HealthKit: ~6 kcal/min of resistance
-/// training plus a little for the work itself.
-pub fn energy_kcal(minutes: f64, volume_lb: f64) -> f64 {
-    (minutes * 6.0 + volume_lb * 0.002).round()
+fn finish(s: &mut State) -> Vec<Effect> {
+    match s.log.finish(s.now) {
+        Ok(done) => finished(s, done),
+        Err(_) => vec![],
+    }
 }
 
-fn finish(s: &mut State) -> Vec<Effect> {
-    if s.session.as_ref().is_none_or(|w| w.log.is_empty()) {
-        return vec![];
-    }
-    let Some(w) = s.session.take() else { return vec![] };
-    let ended_at = s.now.max(w.started_at);
-    let volume = w.volume();
-    let run = Run {
-        day: w.day,
-        started_at: w.started_at,
-        ended_at,
-        sets: w.sets_done(),
-        reps: w.log.iter().map(|l| u32::from(l.reps)).sum(),
-        volume_lb: volume,
-        energy_kcal: energy_kcal((ended_at - w.started_at) / 60.0, volume),
-    };
-    s.career.next_day = (run.day + 1) % DAYS.len();
-    s.career.runs.push(run.clone());
-    let line = pick(&COACH_DONE, u64::from(run.sets) + s.career.runs.len() as u64)
-        .replace("{sets}", &run.sets.to_string())
-        .replace("{lb}", &format!("{:.0}", run.volume_lb));
+/// A session just finished: the coach texts, Summary shows it, Health gets it.
+fn finished(s: &mut State, done: Session) -> Vec<Effect> {
+    s.gym = None;
+    let sets = done.sets.len() as u64;
+    let line = pick(&COACH_DONE, sets + s.log.sessions.len() as u64)
+        .replace("{sets}", &sets.to_string())
+        .replace("{lb}", &format!("{:.0}", done.volume_lb()));
     s.receive(COACH, line);
     s.screen = Screen::Summary;
+    let save = save_workout(s, &done);
     let mut fx = vec![buzz(Buzz::Success), buzz(Buzz::Notify), persist(s)];
-    fx.extend(save_workout(s, &run));
-    s.last_run = Some(run);
+    fx.extend(save);
+    s.last = Some(done);
     fx
 }
 
 fn next_day(s: &mut State) -> Vec<Effect> {
-    s.session = Some(Session::start(&s.career, s.career.next_day, s.now));
+    s.gym = Some(Gym::new(&s.log));
     s.save = SaveStatus::Idle;
     go(s, Screen::Gym)
 }
 
-fn save_workout(s: &mut State, run: &Run) -> Option<Effect> {
+fn save_workout(s: &mut State, done: &Session) -> Option<Effect> {
     if s.health != HealthAccess::Authorized {
         s.save = SaveStatus::Skipped;
         return None;
     }
     s.save = SaveStatus::Saving;
+    set_health(s, done.started_at, HealthSync::Pending);
     Some(Effect::SaveWorkout {
         workout: WorkoutExport {
-            title: format!("{}: {}", crate::brand::APP_NAME, program::day(run.day).title()),
-            start: run.started_at,
-            end: run.ended_at,
-            kcal: run.energy_kcal,
-            sets: run.sets,
-            reps: run.reps,
-            volume_lb: run.volume_lb,
+            title: format!("{}: {}", crate::brand::APP_NAME, done.plan().title()),
+            start: done.started_at,
+            end: done.ended_at.unwrap_or(done.started_at),
+            kcal: done.energy_kcal,
+            sets: done.sets.len() as u32,
+            reps: done.reps(),
+            volume_lb: done.volume_lb(),
         },
     })
+}
+
+/// Record Health sync state on the finished session that started at `started_at`.
+fn set_health(s: &mut State, started_at: f64, sync: HealthSync) {
+    if let Some(done) = s.log.sessions.iter_mut().rev().find(|x| x.started_at == started_at) {
+        done.health = sync;
+    }
 }
 
 fn connect_health(s: &mut State) -> Vec<Effect> {
@@ -339,19 +318,40 @@ fn host(s: &mut State, event: HostEvent) -> Vec<Effect> {
             vec![]
         }
         HostEvent::WorkoutSaved { ok, message } => workout_saved(s, ok, message),
+        HostEvent::Log { log } => reload(s, *log),
     }
 }
 
+/// Take the log an agent wrote. The Gym app follows it, keeping a running rest.
+fn reload(s: &mut State, log: TrainingLog) -> Vec<Effect> {
+    s.log = log;
+    if s.gym.is_some() {
+        let mut g = Gym::new(&s.log);
+        g.rest = s.log.rest().filter(|&(_, end)| end > s.now).map(|(started_at, ends_at)| Rest { started_at, ends_at });
+        s.gym = Some(g);
+    }
+    vec![]
+}
+
 fn workout_saved(s: &mut State, ok: bool, message: String) -> Vec<Effect> {
-    // Only the session currently waiting on HealthKit takes the answer.
+    // The log records the answer even if the Summary screen has moved on.
+    let pending = s.log.sessions.iter().rev().find(|x| x.health == HealthSync::Pending).map(|x| x.started_at);
+    if let Some(started) = pending.filter(|_| s.save != SaveStatus::Saving) {
+        set_health(s, started, if ok { HealthSync::Saved } else { HealthSync::Failed });
+        return vec![persist(s)];
+    }
+    // Only the session currently waiting on HealthKit updates the screen.
     if s.save != SaveStatus::Saving {
         return vec![];
     }
+    let started = s.last.as_ref().map_or(f64::NAN, |l| l.started_at);
     if ok {
         s.save = SaveStatus::Saved;
-        vec![buzz(Buzz::Success), Effect::ReadHealth]
+        set_health(s, started, HealthSync::Saved);
+        vec![buzz(Buzz::Success), Effect::ReadHealth, persist(s)]
     } else {
         s.save = SaveStatus::Failed(message);
-        vec![buzz(Buzz::Warning)]
+        set_health(s, started, HealthSync::Failed);
+        vec![buzz(Buzz::Warning), persist(s)]
     }
 }

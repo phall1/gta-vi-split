@@ -3,6 +3,7 @@
 //! The snapshot tests, the headless `--scene` renders, the README screenshots
 //! and the App Store screenshots all come from this list.
 
+use crate::log::TrainingLog;
 use crate::state::*;
 use crate::update::{HostEvent, Intent, update};
 
@@ -16,16 +17,16 @@ fn run(s: &mut State, intents: impl IntoIterator<Item = Intent>) {
 }
 
 fn fresh() -> State {
-    State::new(Career::default(), T0)
+    State::new(TrainingLog::default(), T0)
 }
 
 /// Log every set of the open session, a minute of work plus the full rest each.
 fn complete_session(s: &mut State) {
     let mut t = s.now;
-    while s.session.is_some() && s.screen == Screen::Gym {
+    while s.gym.is_some() && s.screen == Screen::Gym {
         t += 60.0;
         run(s, [Intent::Tick(t), Intent::LoadStep(5.0), Intent::LogSet]);
-        if let Some(r) = s.session.as_ref().and_then(|w| w.rest) {
+        if let Some(r) = s.gym.as_ref().and_then(|w| w.rest) {
             t = r.ends_at;
             run(s, [Intent::Tick(t)]);
         }
@@ -34,19 +35,19 @@ fn complete_session(s: &mut State) {
 
 /// A lifter with two weeks of history: all six days, twice, every other day
 /// or so, the last one yesterday. Their phone has the coach's texts on it.
-pub fn veteran_career() -> Career {
-    let mut s = State::new(Career::default(), T0 - 23.0 * DAY);
+pub fn veteran_log() -> TrainingLog {
+    let mut s = State::new(TrainingLog::default(), T0 - 23.0 * DAY);
     for i in 0..12 {
         s.now = T0 - 23.0 * DAY + f64::from(i) * 2.0 * DAY;
         run(&mut s, [Intent::NextDay]);
         complete_session(&mut s);
     }
-    s.career.unread = 0;
-    s.career
+    s.log.unread = 0;
+    s.log
 }
 
 fn veteran() -> State {
-    State::new(veteran_career(), T0)
+    State::new(veteran_log(), T0)
 }
 
 fn authorized(s: &mut State) {
@@ -102,7 +103,7 @@ pub static SCENES: &[Scene] = &[
         s
     }),
     ("gym-mid", || mid_session(true)),
-    ("gym-five-stars", || State::new(veteran_career(), T0 + 6.0 * DAY)),
+    ("gym-five-stars", || State::new(veteran_log(), T0 + 6.0 * DAY)),
     ("home", || {
         let mut s = veteran();
         run(&mut s, [Intent::Home]);
@@ -114,7 +115,7 @@ pub static SCENES: &[Scene] = &[
         s
     }),
     ("texts", || {
-        let mut s = State::new(veteran_career(), T0 + 3.0 * DAY);
+        let mut s = State::new(veteran_log(), T0 + 3.0 * DAY);
         run(&mut s, [Intent::Home, Intent::Open(App::Texts)]);
         s
     }),

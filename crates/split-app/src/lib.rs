@@ -4,12 +4,13 @@
 //! - **Rune** draws `view(&State)` and turns taps into `Intent`s.
 //! - **`AppState::send`** runs `split_core::update` and interprets the returned
 //!   `Effect`s: haptics go to Rune (`Tx::haptic`, which UIKit performs), the
-//!   career goes to a JSON file, and HealthKit work goes to the native host
+//!   training log goes to a JSON file, and HealthKit work goes to the native host
 //!   through [`host`]'s queues.
 //! - In tests and headless renders the host is a **fake** that records
 //!   effects, and the clock is frozen, so a scene renders the same pixels on
 //!   every run.
 
+pub mod agent;
 pub mod fonts;
 pub mod host;
 pub mod storage;
@@ -21,7 +22,7 @@ use split_core::{Buzz, Effect, Intent, State, scenes};
 /// Where effects go.
 #[derive(Debug, Default)]
 pub enum Host {
-    /// The iOS app: HealthKit via Swift, career on disk, a real clock.
+    /// The iOS app: HealthKit via Swift, the training log on disk, a real clock.
     Native,
     /// Tests and `--scene` renders: effects are recorded, nothing leaves the process.
     #[default]
@@ -45,17 +46,28 @@ impl AppState {
         AppState { core, ..Default::default() }
     }
 
-    /// The real app: load the career, start the clock, ask the host what HealthKit says.
+    /// The real app: load the training log, start the clock, ask the host what HealthKit says.
     pub fn native() -> Self {
         fonts::register();
         let core = State::new(storage::load().unwrap_or_default(), now_unix());
         // Launch can deliver a coach text; keep it so it isn't sent twice.
-        storage::save(&core.career);
+        storage::save(&core.log);
         AppState { core, host: Host::Native, recorded: Vec::new(), last_tick: 0.0 }
     }
 
     /// Run one intent through the core and interpret its effects.
     pub fn send(&mut self, tx: &mut Tx, intent: Intent) {
+        // A Shortcuts action may have just written the log; take its copy
+        // first so this tap lands on top of it instead of overwriting it.
+        if matches!(self.host, Host::Native) && !matches!(intent, Intent::Host(_) | Intent::Tick(_)) {
+            for event in host::drain() {
+                self.apply(tx, Intent::Host(event));
+            }
+        }
+        self.apply(tx, intent);
+    }
+
+    fn apply(&mut self, tx: &mut Tx, intent: Intent) {
         for effect in split_core::update(&mut self.core, intent) {
             self.perform(tx, effect);
         }
@@ -68,7 +80,7 @@ impl AppState {
         match (&self.host, effect) {
             (Host::Fake, e) => self.recorded.push(e),
             (Host::Native, Effect::Haptic { .. }) => {}
-            (Host::Native, Effect::Persist { career }) => storage::save(&career),
+            (Host::Native, Effect::Persist { log }) => storage::save(&log),
             (Host::Native, e) => host::emit(e),
         }
     }
@@ -89,7 +101,7 @@ impl AppState {
             return changed;
         }
         // Redraw every frame while a rest counts down or a banner is up.
-        let counting = self.core.session.as_ref().is_some_and(|w| w.rest.is_some()) || self.core.notice.is_some();
+        let counting = self.core.gym.as_ref().is_some_and(|w| w.rest.is_some()) || self.core.notice.is_some();
         self.send(tx, Intent::Tick(now_unix()));
         if counting || t - self.last_tick >= 30.0 {
             self.last_tick = t;

@@ -95,22 +95,65 @@ cargo run -p split-app -- --list-scenes
 cargo run -p split-app -- --scene gym-rest --snap gym-rest.png --scale 3
 ```
 
+## Agent access: the training log
+
+The phone is the front door. The data is the point: one typed, versioned training log in pure Rust ([`crates/split-core/src/log.rs`](crates/split-core/src/log.rs)), with one API that every client goes through. The phone UI calls it on every tap, the `split` CLI calls it for agents on a Mac, and iOS Shortcuts actions call it on the phone. There is no backend, no account and no network.
+
+**The file.** `split.json`, plain JSON, `"version": 2`. Its JSON Schema is published at [`schema/split.schema.json`](schema/split.schema.json); a test regenerates it from the Rust types and fails if they drift. It holds:
+
+- `next_day`: the day number (1-6) the split expects next.
+- `open`: the session in progress, or null.
+- `sessions`: finished sessions, oldest first. Each has `day`, `started_at`, `ended_at`, `energy_kcal`, `health` (`off`, `pending`, `saved` or `failed`: where it stands with Apple Health), and `sets`.
+- Each set is `{at, lift, load, reps}`. Lift ids come from the program: `squat`, `bench`, `deadlift`, `pullup`, `swing`, `row`. Loads are pounds; 0 is bodyweight.
+- `texts`, `unread`, `skin`: the phone's own state.
+
+Times are unix seconds. Everything else is derived, not stored: the program (`program.rs`), the prefill (last time on that day and lift), the rest (the set's time plus the lift's prescribed rest) and PRs (best estimated 1RM per lift). Version 1 saves (`career.json`) are migrated on load: last weights and reps, texts and session dates carry over; v1 kept no per-set records, so old sessions come over without their sets. A file from a newer version is refused, never rewritten.
+
+**On a Mac (or any agent with a shell): the `split` CLI.**
+
+```sh
+cargo install --path crates/split-core     # or: cargo run -q -p split-core --bin split -- today
+split today                                # today's plan and the next set, prefilled
+split log-set                              # log the next set as prefilled; starts the rest
+split log-set --load 140 --reps 4          # or with today's numbers
+split undo | split finish | split pick-day 3
+split history --limit 5                    # sessions (newest first), open session, PRs, totals
+split export > split.json                  # the whole log
+split import split.json                    # replace it (validated, migrated; the old file is kept as .bak)
+split schema                               # the JSON Schema
+```
+
+Every command prints JSON. Errors print `{"error": "day_locked", "message": "…"}` and exit 1. The file is `--file PATH`, else `$GVS_DATA_DIR/split.json`, else `~/.gta-vi-split/split.json`.
+
+**On the phone: Shortcuts.** Five App Intents: Get Today's Lift, Log a Set (optional weight and reps), Get Training History, Export Training Log (a `split.json` file) and Import Training Log. Siri phrases are registered for the first three. They send the same requests, as JSON, through one C function (`gvs_agent`) into the same `TrainingLog::handle`. If the app is open, it reloads on its next frame. Export on the phone and import on the Mac (or the other way round) to move the log between them.
+
+**Proof (done criterion 10).** `crates/split-core/tests/agent_cli.rs` runs the real `split` binary against a fresh file:
+
+1. It reads today (Day 1 · Bench, 135 × 5) and logs a set (the rest ends 150 s later).
+2. It logs another set at 140 × 4 and sees the next set prefilled at 140.
+3. It's refused a day switch mid-session (`day_locked`), finishes, and reads history (2 sets, a bench PR).
+4. It checks the file parses as a v2 log, and round-trips it through export and import.
+
+The UI isn't involved at all. `the_log_api_runs_a_session_without_the_ui` checks the same flow against the library, and `the_phone_opens_on_a_session_an_agent_started` checks that the phone picks up an agent's open session, rest timer included. `the_agent_door_logs_a_set_in_the_apps_file` covers the Shortcuts path.
+
 ## How this uses Rune + Effect UI (and where it doesn't)
 
 The design follows the approach [@makisuo described](https://x.com/makisuo/status/2132451063848689931): put the UI behind a thin Effect adapter, make every app state a named value, and render all of them headlessly in seconds. The phux swarm's decision was native Rust: **state → intent → effects**, fake-host snapshots, no WebView, and no simulator needed for logic tests.
 
 ```
  tap (Rune) ─┐                                    ┌─► Haptic ──► Rune Tx::haptic ──► UIKit feedback generators
-             ├─► Intent ─► split_core::update ─► Effect ─► Persist ──► JSON file (Rust std::fs)
+             ├─► Intent ─► split_core::update ─► Effect ─► Persist ──► split.json (split_core::store)
  HostEvent ──┘   (pure)      (&mut State)          └─► RequestHealthAccess / ReadHealth / SaveWorkout / OpenSettings
  (Swift)                          │                         └──► host queue ──► Swift HealthKit shim ──► HostEvent
                                   ▼
                      view(&State) -> El  (Rune, pure)
+
+ split CLI / Shortcuts ─► Request ─► TrainingLog::handle ─► split.json   (update() calls the same TrainingLog methods)
 ```
 
-- **`crates/split-core`**: everything the app *is*. `State`, `Intent`, `Effect`, `update()`, the program, the copy, the scenes. No clock (time arrives as `Intent::Tick`), no I/O, no UI, no platform. 16 unit tests.
-- **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the career goes to disk and HealthKit work goes to Swift. Built as a `staticlib` for iOS and a binary for headless macOS rendering.
-- **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code. The ABI is four functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
+- **`crates/split-core`**: everything the app *is*. The training log and its API (`log.rs`), the program, then the phone's `State`, `Intent`, `Effect` and `update()`, the copy and the scenes. `update()` changes training data only through the log's API. No clock (time arrives as `Intent::Tick`), no UI, no platform; the only I/O is the 40-line file adapter `store.rs` and the `split` CLI binary. 20 unit tests plus the CLI test.
+- **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the training log goes to disk and HealthKit work goes to Swift. Built as a `staticlib` for iOS and a binary for headless macOS rendering.
+- **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code. `AgentIntents.swift` is the Shortcuts actions. The ABI is five functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
 - **Artwork** (icon, launch mark, App Store screenshots, promo captions) is drawn by Rune too: `cargo run -p split-app --example art`.
 - **UI tests**: Rune exposes its AccessKit tree to UIKit accessibility, so XCUITest finds and taps Rune-drawn buttons by label, the same way VoiceOver does.
 
@@ -123,7 +166,7 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
 - **Fonts:** the three OFL faces are compiled into the binary and registered with `rune::text::add_font` before the first frame.
 - **Clock:** the core has no clock and Rust std has no time zones, so the Swift host posts the UTC offset as a `Clock` host event for the in-phone status bar.
 - **Pixel baselines:** headless renders use the Mac's text stack, so the colour fingerprint tolerates anti-aliasing differences; the element tree is the exact contract. Simulator screenshots in this README are real UIKit captures.
-- **Mid-session restore:** weights, reps and finished sessions are saved after every set, but a half-finished session itself isn't restored if iOS kills the app in the background. You start that day again, prefilled.
+- **Health from Shortcuts:** a session finished by a Shortcut or the CLI isn't written to Apple Health (its `health` stays `off`); HealthKit writes happen in the app's UI flow.
 - **Not Rune's fault:** HealthKit read authorization is invisible by design, so "denied" is inferred from workout *write* permission.
 
 ## Promo clips
@@ -133,7 +176,8 @@ Three vertical clips in [`promo/clips/`](promo/clips), cut from real simulator r
 ## Layout
 
 ```
-crates/split-core/   state, intents, effects, program, copy, scenes (pure)
+crates/split-core/   training log + API (log.rs), file store, `split` CLI, program, state/intents/effects, copy, scenes
+schema/              split.schema.json, the save file's published JSON Schema
 crates/split-app/    Rune view, Effect adapter, host queues, storage, snapshot tests, art tool
 ios/                 Xcode project, Swift host shim (App/), XCUITests (UITests/), Info.plist + entitlements (Config/)
 appstore/            metadata draft and screenshots (nothing submitted)

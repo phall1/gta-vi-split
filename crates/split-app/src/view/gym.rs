@@ -3,8 +3,8 @@
 
 use rune::{El, TextStyle, col, el, row, text};
 use split_core::copy::{DONE_LINES, REST_LINES, pick};
-use split_core::program::{DAYS, day};
-use split_core::{Intent, Run, SaveStatus, Session, State, brand};
+use split_core::program::{DAYS, by_number};
+use split_core::{Gym, Intent, SaveStatus, Session, State, brand};
 
 use super::kit::*;
 use super::phone::{BACK, SoftKeys, shell};
@@ -34,10 +34,10 @@ fn stepper(key: &str, label: &str, value: String, down: Intent, up: Intent) -> E
 }
 
 /// Six day chips. Before the first set any day can be picked; after it the day is locked.
-fn day_picker(w: &Session) -> El {
-    let locked = !w.log.is_empty();
+fn day_picker(s: &State) -> El {
+    let locked = s.sets_done() > 0;
     DAYS.iter().enumerate().fold(row().key("days").w_full().gap(6.0), |r, (i, d)| {
-        let on = i == w.day;
+        let on = d.number == s.plan().number;
         let chip = el()
             .key(format!("day-{i}"))
             .role("button")
@@ -54,9 +54,9 @@ fn day_picker(w: &Session) -> El {
     })
 }
 
-fn progress(w: &Session) -> El {
-    let done = w.sets_done();
-    let total = w.plan().total_sets();
+fn progress(s: &State) -> El {
+    let done = s.sets_done();
+    let total = s.plan().total_sets();
     (0..total).fold(row().w_full().gap(3.0).key("progress"), |r, n| {
         r.child(el().grow(1.0).h(6.0).radius(3.0).fill(if n < done { Palette::GOLD() } else { Palette::PAPER().alpha(0.15) }))
     })
@@ -67,7 +67,7 @@ fn clock(secs: u64) -> String {
 }
 
 /// The rest timer, in place, under the lift. Logging the next set ends it.
-fn rest_strip(s: &State, w: &Session) -> Option<El> {
+fn rest_strip(s: &State, w: &Gym) -> Option<El> {
     let rest = w.rest?;
     let left = (rest.ends_at - s.now).max(0.0).ceil() as u64;
     let frac = ((rest.ends_at - s.now) / (rest.ends_at - rest.started_at).max(1.0)).clamp(0.0, 1.0) as f32;
@@ -82,7 +82,7 @@ fn rest_strip(s: &State, w: &Session) -> Option<El> {
                     .w_full()
                     .items_center()
                     .justify_between()
-                    .child(col().gap(2.0).child(kicker("Rest", Palette::TEAL())).child(text(pick(&REST_LINES, w.sets_done() as u64)).font(body(14.0)).color(Palette::PAPER())))
+                    .child(col().gap(2.0).child(kicker("Rest", Palette::TEAL())).child(text(pick(&REST_LINES, u64::from(s.sets_done()))).font(body(14.0)).color(Palette::PAPER())))
                     .child(shout(clock(left), 54.0, Palette::PAPER()).key("rest-clock")),
             )
             .child(el().w_full().h(8.0).radius(4.0).fill(Palette::PAPER().alpha(0.12)).child(el().w_frac(frac).h_full().radius(4.0).fill(Palette::TEAL())))
@@ -91,21 +91,22 @@ fn rest_strip(s: &State, w: &Session) -> Option<El> {
 }
 
 pub fn gym(s: &State, safe: [f32; 4]) -> El {
-    let Some(w) = &s.session else { return shell(s, safe, "gym", false, col(), [None, None, BACK]) };
-    let d = w.plan();
-    let ex = w.current();
+    let Some(w) = &s.gym else { return shell(s, safe, "gym", false, col(), [None, None, BACK]) };
+    let d = s.plan();
+    let ex = s.current();
+    let started = s.sets_done() > 0;
     let header = col()
         .w_full()
         .gap(8.0)
-        .child(row().w_full().justify_between().child(kicker(brand::GYM_APP, Palette::FOG())).child(kicker(format!("{}/{} sets", w.sets_done(), d.total_sets()), Palette::FOG())))
+        .child(row().w_full().justify_between().child(kicker(brand::GYM_APP, Palette::FOG())).child(kicker(format!("{}/{} sets", s.sets_done(), d.total_sets()), Palette::FOG())))
         .child(shout(d.title().to_uppercase(), 30.0, Palette::GOLD()).key("day-title"))
-        .child(day_picker(w))
-        .child(progress(w));
+        .child(day_picker(s))
+        .child(progress(s));
     let lift = col()
         .key("lift")
         .w_full()
         .gap(2.0)
-        .child(kicker(format!("Set {} of {} · {}", (w.set + 1).min(ex.sets), ex.sets, ex.equipment.name), Palette::TEAL()))
+        .child(kicker(format!("Set {} of {} · {}", (s.position().1 + 1).min(ex.sets), ex.sets, ex.equipment.name), Palette::TEAL()))
         .child(shout(ex.lift.to_uppercase(), 40.0, Palette::PAPER()).key("lift-name"))
         .child(text(format!("{} × {} · rest {}", ex.sets, ex.reps, clock(u64::from(ex.rest_secs)))).font(body(14.0)).color(Palette::FOG()));
     let load = if w.load > 0.0 { format!("{:.0}", w.load) } else { "BW".into() };
@@ -117,18 +118,18 @@ pub fn gym(s: &State, safe: [f32; 4]) -> El {
     let mut app = col().child(header).child(lift).child(controls);
     match rest_strip(s, w) {
         Some(strip) => app = app.child(strip),
-        None if w.log.is_empty() => app = app.child(text(d.note).font(body(15.0)).color(Palette::FOG()).wrap().key("day-note")),
+        None if !started => app = app.child(text(d.note).font(body(15.0)).color(Palette::FOG()).wrap().key("day-note")),
         None => {}
     }
     app = app.child(el().grow(1.0)).child(big_button("log-set", "LOG SET", Intent::LogSet));
     // Undo and Finish live on the soft keys; there are no confirmation dialogs.
-    let keys: SoftKeys = if w.log.is_empty() { [None, None, BACK] } else { [Some(("Undo", Intent::UndoSet)), Some(("Finish", Intent::Finish)), BACK] };
+    let keys: SoftKeys = if !started { [None, None, BACK] } else { [Some(("Undo", Intent::UndoSet)), Some(("Finish", Intent::Finish)), BACK] };
     shell(s, safe, "gym", false, app, keys)
 }
 
-fn health_receipt(s: &State, r: &Run) -> El {
+fn health_receipt(s: &State, r: &Session) -> El {
     let (tone, title, detail) = match &s.save {
-        SaveStatus::Saved => (Palette::TEAL(), "Saved to Apple Health ✓", format!("Strength workout · {:.0} kcal · {} sets.", r.energy_kcal, r.sets)),
+        SaveStatus::Saved => (Palette::TEAL(), "Saved to Apple Health ✓", format!("Strength workout · {:.0} kcal · {} sets.", r.energy_kcal, r.sets.len())),
         SaveStatus::Saving => (Palette::TEAL(), "Saving to Apple Health…", "Writing the workout to HealthKit.".to_string()),
         SaveStatus::Skipped => (Palette::FOG(), "Not in Apple Health", "Health isn't connected. The session is saved on this phone.".to_string()),
         SaveStatus::Failed(why) => (Palette::CORAL(), "Apple Health said no", format!("{why} The session is saved on this phone.")),
@@ -138,16 +139,16 @@ fn health_receipt(s: &State, r: &Run) -> El {
 }
 
 pub fn summary(s: &State, safe: [f32; 4]) -> El {
-    let Some(r) = &s.last_run else { return shell(s, safe, "summary", false, col(), [None, None, BACK]) };
-    let next = day(s.career.next_day);
+    let Some(r) = &s.last else { return shell(s, safe, "summary", false, col(), [None, None, BACK]) };
+    let next = by_number(s.log.next_day);
     let stats = row()
         .w_full()
         .gap(10.0)
-        .child(stat("stat-sets", "Sets", r.sets.to_string(), Palette::PAPER()))
-        .child(stat("stat-volume", "Lb moved", format!("{:.0}", r.volume_lb), Palette::PAPER()))
+        .child(stat("stat-sets", "Sets", r.sets.len().to_string(), Palette::PAPER()))
+        .child(stat("stat-volume", "Lb moved", format!("{:.0}", r.volume_lb()), Palette::PAPER()))
         .child(stat("stat-time", "Minutes", format!("{:.0}", r.minutes()), Palette::PAPER()));
     let app = col()
-        .child(col().w_full().gap(4.0).pt(80.0).child(kicker(day(r.day).title(), Palette::GOLD())).child(shout("SESSION LOGGED", 48.0, Palette::PAPER()).key("summary-title")).child(line(pick(&DONE_LINES, u64::from(r.sets)), 16.0, Palette::FOG())))
+        .child(col().w_full().gap(4.0).pt(80.0).child(kicker(r.plan().title(), Palette::GOLD())).child(shout("SESSION LOGGED", 48.0, Palette::PAPER()).key("summary-title")).child(line(pick(&DONE_LINES, r.sets.len() as u64), 16.0, Palette::FOG())))
         .child(stats)
         .child(health_receipt(s, r))
         .child(el().grow(1.0))

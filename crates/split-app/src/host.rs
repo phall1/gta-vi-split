@@ -31,6 +31,11 @@ pub fn drain() -> Vec<HostEvent> {
     std::mem::take(&mut *INBOX.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
+/// Queue a host event from Rust (the agent door), for the next frame.
+pub fn push(event: HostEvent) {
+    INBOX.lock().unwrap_or_else(|e| e.into_inner()).push(event);
+}
+
 /// Accept one host event as JSON. Malformed input is dropped, never a panic across FFI.
 pub fn post(json: &str) -> bool {
     match serde_json::from_str::<HostEvent>(json) {

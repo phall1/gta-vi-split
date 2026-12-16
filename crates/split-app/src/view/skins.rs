@@ -9,7 +9,7 @@ use super::phone::{BACK, app_glyph, shell};
 
 fn option(s: &State, skin: Skin) -> El {
     let lk = look(skin);
-    let on = s.career.skin == skin;
+    let on = s.log.skin == skin;
     let swatch = el().size(64.0, 96.0).radius(14.0).fill(lk.shell).border(3.0, lk.rim).p(5.0).child(el().w_full().h_full().radius(9.0).linear_gradient(std::f32::consts::PI, lk.wallpaper));
     let icons = [App::Gym, App::Texts, App::Health].into_iter().fold(row().gap(6.0), |r, a| r.child(app_glyph(a, 28.0, &lk)));
     let face = row()
