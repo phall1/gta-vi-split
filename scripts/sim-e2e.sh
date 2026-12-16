@@ -18,6 +18,15 @@ for t in testColdLaunchToALoggedSetIsOneTap testFinishingASessionWritesAWorkoutA
     -test-timeouts-enabled YES -maximum-test-execution-time-allowance 180 \
     -resultBundlePath "$OUT/$t.xcresult" test \
     -only-testing:"GTAVISplitUITests/HealthKitFlowUITests/$t" 2>&1 | grep -E "error:|Test Case|TAPS FROM|\*\* TEST" || true
-  mkdir -p "$OUT/$t"
+  mkdir -p "$OUT/$t"; rm -f "${OUT:?}/${t:?}"/*  # last run's attachments
   xcrun xcresulttool export attachments --path "$OUT/$t.xcresult" --output-path "$OUT/$t" >/dev/null 2>&1 || true
 done
+# The five Shortcuts actions, run in the app against a fresh log (Debug build).
+APP="$(find "$ROOT/build/DerivedData/Build/Products" -maxdepth 2 -name GTAVISplit.app -path '*Debug-iphonesimulator*' | head -1)"
+xcrun simctl uninstall "$UDID" "$BUNDLE" 2>/dev/null || true
+xcrun simctl install "$UDID" "$APP"
+xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE" -GVSIntentSmoke 2>&1 | tr -d '\r' | grep '^INTENT' | tee "$OUT/intents.txt" | cut -c1-160
+OKS="$(grep -c '^INTENT [a-z_]* OK' "$OUT/intents.txt" || true)"
+echo "SHORTCUTS ACTIONS OK: $OKS/6"
+xcrun simctl shutdown "$UDID"
+[ "$OKS" = 6 ] || exit 1

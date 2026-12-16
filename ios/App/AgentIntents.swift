@@ -33,9 +33,8 @@ struct GetTodayIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Today's Lift"
     static let description = IntentDescription("Today's plan and the next set, prefilled from last time, as JSON.")
 
-    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        .result(value: try Agent.call(["cmd": "today"]))
-    }
+    @MainActor func answer() throws -> String { try Agent.call(["cmd": "today"]) }
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> { .result(value: try answer()) }
 }
 
 struct LogSetIntent: AppIntent {
@@ -45,12 +44,13 @@ struct LogSetIntent: AppIntent {
     @Parameter(title: "Weight (lb)") var load: Double?
     @Parameter(title: "Reps") var reps: Int?
 
-    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
+    @MainActor func answer() throws -> String {
         var request: [String: Any] = ["cmd": "log_set"]
         if let load { request["load"] = load }
         if let reps { request["reps"] = reps }
-        return .result(value: try Agent.call(request))
+        return try Agent.call(request)
     }
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> { .result(value: try answer()) }
 }
 
 struct GetHistoryIntent: AppIntent {
@@ -59,19 +59,18 @@ struct GetHistoryIntent: AppIntent {
 
     @Parameter(title: "Sessions", default: 20) var limit: Int
 
-    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        .result(value: try Agent.call(["cmd": "history", "limit": limit]))
-    }
+    @MainActor func answer() throws -> String { try Agent.call(["cmd": "history", "limit": limit]) }
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> { .result(value: try answer()) }
 }
 
 struct ExportLogIntent: AppIntent {
     static let title: LocalizedStringResource = "Export Training Log"
     static let description = IntentDescription("The whole training log as split.json (schema: schema/split.schema.json).")
 
-    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
-        let json = try Agent.call(["cmd": "export"])
-        return .result(value: IntentFile(data: Data(json.utf8), filename: "split.json", type: .json))
+    @MainActor func answer() throws -> IntentFile {
+        IntentFile(data: Data(try Agent.call(["cmd": "export"]).utf8), filename: "split.json", type: .json)
     }
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> { .result(value: try answer()) }
 }
 
 struct ImportLogIntent: AppIntent {
@@ -80,9 +79,10 @@ struct ImportLogIntent: AppIntent {
 
     @Parameter(title: "File") var file: IntentFile
 
-    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        .result(value: try Agent.call(["cmd": "import", "json": String(decoding: file.data, as: UTF8.self)]))
+    @MainActor func answer() throws -> String {
+        try Agent.call(["cmd": "import", "json": String(decoding: file.data, as: UTF8.self)])
     }
+    @MainActor func perform() async throws -> some IntentResult & ReturnsValue<String> { .result(value: try answer()) }
 }
 
 struct SplitShortcuts: AppShortcutsProvider {
@@ -92,3 +92,28 @@ struct SplitShortcuts: AppShortcutsProvider {
         AppShortcut(intent: GetHistoryIntent(), phrases: ["Show my \(.applicationName) history"], shortTitle: "History", systemImageName: "list.bullet")
     }
 }
+
+#if DEBUG
+/// Debug builds only: `simctl launch --console <udid> <bundle> -GVSIntentSmoke`
+/// runs all five Shortcuts actions in the running app, prints each answer
+/// after an INTENT marker, and exits. scripts/sim-e2e.sh checks the output.
+@MainActor
+enum IntentSmoke {
+    static func runIfAsked() {
+        guard ProcessInfo.processInfo.arguments.contains("-GVSIntentSmoke") else { return }
+        func say(_ name: String, _ body: () throws -> String) {
+            do { print("INTENT \(name) OK \(try body().replacingOccurrences(of: "\n", with: " "))") }
+            catch { print("INTENT \(name) FAILED \(error)") }
+        }
+        var file: IntentFile?
+        say("get_today") { try GetTodayIntent().answer() }
+        say("log_set") { var i = LogSetIntent(); i.load = 140; i.reps = 4; return try i.answer() }
+        say("get_history") { var i = GetHistoryIntent(); i.limit = 5; return try i.answer() }
+        say("export") { let f = try ExportLogIntent().answer(); file = f; return String(decoding: f.data, as: UTF8.self) }
+        say("import") { var i = ImportLogIntent(); i.file = file!; return try i.answer() }
+        say("get_today_after") { try GetTodayIntent().answer() }
+        fflush(stdout)
+        exit(0)
+    }
+}
+#endif

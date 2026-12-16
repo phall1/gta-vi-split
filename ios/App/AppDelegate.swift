@@ -23,6 +23,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = RuneController()
         window.makeKeyAndVisible()
         self.window = window
+        #if DEBUG
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { IntentSmoke.runIfAsked() }
+        #endif
     }
 }
 

@@ -38,6 +38,7 @@ final class HealthKitFlowUITests: XCTestCase {
     private func answerHealthSheet(allow: Bool) {
         let allOn = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Turn On All'")).firstMatch
         XCTAssertTrue(allOn.waitForExistence(timeout: 20), "Health sheet never appeared.\n\(app.debugDescription)")
+        sleep(2) // the sheet slides in over the app; let it settle before the screenshot
         shot("health-sheet")
         if allow {
             allOn.tap()
@@ -101,7 +102,10 @@ final class HealthKitFlowUITests: XCTestCase {
         tap("Back")
         shot("home")
         tapPrefix("Gainzline")
-        see("Coach doesn't")
+        // Coach answers the session with one of copy::COACH_DONE (picked by seed).
+        let reply = app.descendants(matching: .any).matching(NSPredicate(format:
+            "label CONTAINS ' sets' OR label CONTAINS ' lb' OR label BEGINSWITH 'Logged' OR label BEGINSWITH 'That'")).firstMatch
+        XCTAssertTrue(reply.waitForExistence(timeout: 10), "Coach never answered the session.\n\(app.debugDescription)")
         shot("texts")
     }
 

@@ -9,12 +9,13 @@ The app doubles as a demo of [phux](https://github.com/no-phux/phux)'s stack: th
 > **Unaffiliated parody.** Not made, endorsed or noticed by any game studio. All art, copy, place names and characters are original. No third-party game logos, fonts, screenshots, music or footage are used. The name and tagline live in one file, [`crates/split-core/src/brand.rs`](crates/split-core/src/brand.rs), so they can be swapped in one line.
 
 <p align="center">
-  <img src="docs/screenshots/01-gym.png" width="24%" alt="Cold launch: Splitster open on Day 1, bench press 135 × 5, LOG SET">
-  <img src="docs/screenshots/02-rest.png" width="24%" alt="One tap later: set logged, rest timer running">
-  <img src="docs/screenshots/03-denied.png" width="24%" alt="Health not connected: the gym app keeps working">
-  <img src="docs/screenshots/04-logged.png" width="24%" alt="Session logged, with a Gainzline text from the coach">
+  <img src="docs/screenshots/01-gym.png" width="19%" alt="Cold launch: Splitster open on Day 1, bench press 135 × 5, LOG SET">
+  <img src="docs/screenshots/02-rest.png" width="19%" alt="One tap later: set logged, rest timer running">
+  <img src="docs/screenshots/03-denied.png" width="19%" alt="Health not connected: the gym app keeps working">
+  <img src="docs/screenshots/04-logged.png" width="19%" alt="Session logged, with a Gainzline text from the coach">
+  <img src="docs/screenshots/05-health-sheet.png" width="19%" alt="The system Health permission sheet: write workouts and active energy">
 </p>
-<sub>All four are real iPhone 17 Pro simulator (iOS 26.2) captures, taken while the XCUITest suite drove the app. Every other screen (home grid, Gainzline thread, skins, Health read-back) is in the App Store set in <a href="appstore/screenshots/6.9-inch">appstore/screenshots/6.9-inch</a>, rendered by Rune headlessly.</sub>
+<sub>All five are real iPhone 17 Pro simulator (iOS 26.2) captures, taken while the XCUITest suite drove the app. Every other screen (home grid, Gainzline thread, skins, Health read-back) is in the App Store set in <a href="appstore/screenshots/6.9-inch">appstore/screenshots/6.9-inch</a>, rendered by Rune headlessly.</sub>
 
 ## The split
 
@@ -66,7 +67,7 @@ open -a Simulator
 
 The Xcode build runs `scripts/build-rust.sh`, which builds the Rust app as a static library for the simulator or device slice. The first build compiles Rune and takes a while; after that it's incremental. Opening `ios/GTAVISplit.xcodeproj` in Xcode and pressing Run works too.
 
-End to end on the simulator (fresh install per scenario: the one-tap check, then the real Health sheet with a workout written and read back, then the denied path):
+End to end on the simulator (fresh install per scenario: the one-tap check, then the real Health sheet with a workout written and read back, then the denied path, then all five Shortcuts actions run inside the app against a fresh log; it prints `SHORTCUTS ACTIONS OK: 6/6`):
 
 ```sh
 scripts/sim-e2e.sh                          # iPhone 17 Pro, iOS 26.2
@@ -132,7 +133,7 @@ Every command prints JSON. Errors print `{"error": "day_locked", "message": "…
 3. It's refused a day switch mid-session (`day_locked`), finishes, and reads history (2 sets, a bench PR).
 4. It checks the file parses as a v2 log, and round-trips it through export and import.
 
-The UI isn't involved at all. `the_log_api_runs_a_session_without_the_ui` checks the same flow against the library, and `the_phone_opens_on_a_session_an_agent_started` checks that the phone picks up an agent's open session, rest timer included. `the_agent_door_logs_a_set_in_the_apps_file` covers the Shortcuts path.
+The UI isn't involved at all. `the_log_api_runs_a_session_without_the_ui` checks the same flow against the library, and `the_phone_opens_on_a_session_an_agent_started` checks that the phone picks up an agent's open session, rest timer included. `the_agent_door_logs_a_set_in_the_apps_file` covers the Shortcuts path in Rust, and `scripts/sim-e2e.sh` runs each Shortcuts action's code on the simulator (a Debug-only `-GVSIntentSmoke` launch flag; the Shortcuts app's own launcher isn't driven).
 
 ## How this uses Rune + Effect UI (and where it doesn't)
 
