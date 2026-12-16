@@ -129,7 +129,7 @@ fn end_card(_: &(), _: &mut Cx<()>) -> El {
         .fill(Palette::INK())
         .child(shout("GTA VI SPLIT", 58.0, Palette::GOLD()))
         .child(text(sub).font(display(22.0)).color(Palette::PAPER()))
-        .child(text("github.com/no-phux/gta-vi-split").font(rune::TextStyle::new(15.0, 600.0).mono()).color(Palette::FOG()))
+        .child(text("github.com/phall1/gta-vi-split").font(rune::TextStyle::new(15.0, 600.0).mono()).color(Palette::FOG()))
         .child(text("unaffiliated parody · open source · MIT").font(rune::TextStyle::new(12.0, 500.0)).color(Palette::FOG()))
 }
 

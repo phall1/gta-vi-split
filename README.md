@@ -53,7 +53,7 @@ Haptics: a light tick for steppers, a medium tap when an app opens, a heavy thum
 Requirements: macOS with Xcode 27 (iOS 26.2 simulator runtime, iPhone 17 Pro), and Rust via rustup; the pinned toolchain and iOS targets install from `rust-toolchain.toml`. From a clean clone:
 
 ```sh
-git clone https://github.com/no-phux/gta-vi-split && cd gta-vi-split
+git clone https://github.com/phall1/gta-vi-split && cd gta-vi-split
 cargo test --workspace                      # logic + every screen state, ~1 s after the build
 xcodebuild -project ios/GTAVISplit.xcodeproj -scheme GTAVISplit \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2' \

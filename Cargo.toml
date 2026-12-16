@@ -6,7 +6,7 @@ resolver = "3"
 version = "1.0.0"
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/no-phux/gta-vi-split"
+repository = "https://github.com/phall1/gta-vi-split"
 
 # Rune has no releases: pin one `dev` revision. Cargo does not inherit Rune's
 # [patch.crates-io], so every vendored crate it patches is pinned here at the same rev.

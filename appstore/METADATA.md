@@ -13,10 +13,10 @@ Submission is Patrick's call. Everything here is a draft to paste into App Store
 | Age rating | 4+ (no objectionable content) |
 | Price | Free, no in-app purchases |
 | Version | 1.0.0 (1) |
-| Copyright | 2026 no-phux (MIT) |
-| Support URL | https://github.com/no-phux/gta-vi-split/issues |
-| Marketing URL | https://github.com/no-phux/gta-vi-split |
-| Privacy policy URL | https://github.com/no-phux/gta-vi-split/blob/main/PRIVACY.md |
+| Copyright | 2026 phall1 (MIT) |
+| Support URL | https://github.com/phall1/gta-vi-split/issues |
+| Marketing URL | https://github.com/phall1/gta-vi-split |
+| Privacy policy URL | https://github.com/phall1/gta-vi-split/blob/main/PRIVACY.md |
 
 > **Name risk (Patrick's call, kept as is for now):** "GTA VI" uses a registered Take-Two mark as the app's own name, the highest-risk choice under App Review 5.2.1 and 4.1(c). Parody framing doesn't protect a name used as a source identifier (*Jack Daniel's v. VIP Products*, 2023). The name lives in one constant (`APP_NAME` in `crates/split-core/src/brand.rs`); an original name with no GTA reference (the in-phone workout app is already called "Splitster") is a one-line change. Keep GTA names, logos and fonts out of the icon, screenshots and keywords, which this draft does.
 
