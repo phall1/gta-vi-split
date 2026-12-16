@@ -99,7 +99,7 @@ final class HealthBridge: @unchecked Sendable {
             }
             try await builder.addMetadata([
                 HKMetadataKeyIndoorWorkout: true,
-                "GVSMission": w.title,
+                "GVSSession": w.title,
                 "GVSSets": w.sets,
                 "GVSReps": w.reps,
                 "GVSVolumeLb": w.volumeLb,
@@ -141,7 +141,7 @@ final class HealthBridge: @unchecked Sendable {
             let ours = w.sourceRevision.source.bundleIdentifier == me
             let kcal = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()) ?? 0
             return [
-                "name": ours ? (w.metadata?["GVSMission"] as? String ?? "GTA VI Split") : Self.name(w.workoutActivityType),
+                "name": ours ? (w.metadata?["GVSSession"] as? String ?? w.metadata?["GVSMission"] as? String ?? "GTA VI Split") : Self.name(w.workoutActivityType),
                 "start": w.startDate.timeIntervalSince1970,
                 "minutes": w.duration / 60,
                 "kcal": kcal,

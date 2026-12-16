@@ -32,7 +32,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Shows your recent workouts, heart rate, resting heart rate, active energy, steps and body mass on the in-game phone. Nothing leaves your iPhone.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Saves each mission you pass as a strength training workout with its duration and active energy. Nothing leaves your iPhone.</string>
+	<string>Saves each session you finish as a strength training workout with its duration and active energy. Nothing leaves your iPhone.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

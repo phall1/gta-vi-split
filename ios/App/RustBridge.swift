@@ -13,6 +13,10 @@ final class RustBridge {
         self.view = view
         gvs_set_doorbell { Task { @MainActor in RustBridge.shared.drain() } }
         Task { await self.post(self.health.currentAccess()) }
+        postClock()
+        NotificationCenter.default.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main) { _ in
+            Task { @MainActor in RustBridge.shared.postClock() }
+        }
         // Access can change in Settings while we're away; re-read it on return.
         NotificationCenter.default.addObserver(
             forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main
@@ -58,6 +62,11 @@ final class RustBridge {
         default:
             break
         }
+    }
+
+    /// The in-game phone draws its own clock; it needs the local time zone.
+    func postClock() {
+        post(["type": "clock", "utc_offset": TimeZone.current.secondsFromGMT()])
     }
 
     /// Hand one HostEvent to Rust and wake Rune so poll() picks it up this frame.

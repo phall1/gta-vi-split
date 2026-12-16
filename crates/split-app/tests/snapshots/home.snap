@@ -1,0 +1,71 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #home
+group       6,  62  390x778  #screen
+group       6,  62  390x30   #status-bar
+text       50,  69   52x16   "VIBE CELL"
+text      172,  68   59x19   #clock "TUE 18:00"
+img       265,  68   80x18   #stars [Wanted level 0 of 5]
+text      265,  68   15x18   "★"
+text      281,  68   15x18   "★"
+text      298,  68   15x18   "★"
+text      314,  68   15x18   "★"
+text      330,  68   15x18   "★"
+group       6,  92  390x700  #app-home
+text      104, 106  193x35   "GTA VI SPLIT"
+text      106, 143  189x19   "Six lifts. Six days. One phone."
+button     22, 174  358x135  #today [Today: Day 1 · Bench]
+text       38, 190   35x18   "TODAY"
+text      288, 190   76x18   "THIS WEEK: 4"
+text       38, 214  326x31   "DAY 1 · BENCH"
+text       38, 251  326x19   "Bench Press · Barbell Row · Kettlebell Swing"
+text       38, 276  326x18   "12 sets · about 31 min"
+group      22, 499  358x201  #apps
+button     22, 499   84x92   #icon-splitster [Splitster]
+text       35, 516   58x33   "▮━▮"
+text       39, 573   49x18   "Splitster"
+button    114, 499   84x92   #icon-gainzline [Gainzline]
+text      148, 517   15x32   "✉"
+text      129, 573   52x18   "Gainzline"
+button    205, 499   84x92   #icon-record [Record]
+text      236, 517   22x32   "☰"
+text      227, 573   40x18   "Record"
+button    297, 499   84x92   #icon-health [Health]
+text      325, 517   26x32   "♥"
+text      320, 573   36x18   "Health"
+button     22, 608   84x92   #icon-skins [Skins]
+text       53, 626   21x32   "◐"
+text       48, 682   31x18   "Skins"
+text      155, 712   92x29   #focus-chip "SPLITSTER"
+text       22, 752  358x30   "Unaffiliated parody. Not made, endorsed or noticed by any game studio."
+group       6, 794  390x46   #soft-keys
+button    139, 794  123x46   #soft-open [Open]
+text      182, 806   38x23   "OPEN"
+text      185, 850   31x15   "PALMO"
+--- pixels
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1a1b1e 18191b 191b1d 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f
+1d1e21 202327 202327 202327 202327 202226 202327 212327 202327 202327 202327 1d1e21
+263038 39464d 313f47 11212b 10212b 303e46 3a474e 10212b 14252e 15252f 2f3d45 242f36
+1a2831 11232d 11232d 6c622c 6d632d 786b2e 695f2c 76692d 6f642d 11232d 11232d 1a2831
+1b2a33 12252f 12252f 2c3a40 2f3d42 313e43 2e3c41 2f3d42 2b393e 12252f 12252f 1b2a32
+1d2a31 2d3026 192023 131b22 131b22 131b22 131b22 131b22 1b232a 242c34 1f282f 1d2931
+1d2930 5f605a 4b4e4f 34393c 626465 5b5e5f 414548 11171d 131a1f 171e24 161d22 1d282f
+1e2a31 3f4446 383d40 2f3438 4d5153 45494b 363b3e 31373b 2e3438 272d32 11181e 1d2930
+1e2b33 1e262c 1d252b 1f272d 1f272d 11191e 11191e 11191e 11191e 11191e 11191e 1e2b32
+1f323a 182d36 182d36 182d36 182d36 182d36 182d36 182d36 182d36 182d36 182d36 1f323a
+20343c 18323c 18323c 18323c 18323c 18323c 18323c 18323c 18323c 18323c 18323c 20343c
+21353e 19343e 19343e 19343e 19343e 19343e 19343e 19343e 19343e 19343e 19343e 20353e
+21373f 1a3640 1a3640 1a3640 1a3640 1a3640 1a3640 1a3640 1a3640 1a3640 1a3640 21373f
+223841 1b3842 1b3842 1b3842 1b3842 1b3842 1b3842 1b3842 1b3842 1b3842 1b3842 223841
+243a42 3b4e47 354b46 1e3a44 203c45 1e3b44 1e3b44 203c45 1e3a44 1f3b45 1f3b45 243a42
+414942 c8ac53 baa14d 2e5458 54cbbc 357976 7d714d eec06a 4f5347 bb7770 e38f83 2e3c43
+474742 c7a539 b89a39 364c4f 27998e 2f6362 6e5d3f ba9042 504b42 98514b b3584f 3b3e44
+474044 665d5f 5e5457 52484c 6a6163 584e51 544b4e 675d60 4c4247 5a5154 60575a 474044
+544245 b3678b a35e7e 5d4547 5d4547 5d4547 5d4547 5d4547 5d4547 5d4547 5d4547 544245
+604445 c74f8d b5457c 6d4848 6d4848 6d4848 6d4848 6d4848 6d4848 6d4848 6d4848 604445
+6c4646 8a5c5a 855452 7e4a49 7e4a49 7e4a49 7e4a49 7e4a49 7e4a49 7e4a49 7e4a49 6d4646
+794846 8e4d49 8e4d49 8e4d49 75413e 5b4746 5d4847 74403d 8e4d49 8e4d49 8e4d49 794846
+884f4c a65f59 a45a54 a45a54 a45a54 a05852 a15853 a35953 a45a54 a45b55 a1544e 864a47
+71403e 874742 85423e 85423e 85423e 85423e 85423e 85423e 85423e 85423e 85423e 713e3b
+422827 582d2a 582d2a 582d2a 582d2a 6d4643 6f4a46 582d2a 582d2a 582d2a 582d2a 422827
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f 222326 212326 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f

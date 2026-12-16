@@ -1,0 +1,71 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #home
+group       6,  62  390x778  #screen
+group       6,  62  390x30   #status-bar
+text       50,  69   52x16   "VIBE CELL"
+text      172,  68   59x19   #clock "TUE 18:00"
+img       265,  68   80x18   #stars [Wanted level 0 of 5]
+text      265,  68   15x18   "★"
+text      281,  68   15x18   "★"
+text      298,  68   15x18   "★"
+text      314,  68   15x18   "★"
+text      330,  68   15x18   "★"
+group       6,  92  390x700  #app-home
+text      104, 106  193x35   "GTA VI SPLIT"
+text      106, 143  189x19   "Six lifts. Six days. One phone."
+button     22, 174  358x135  #today [Today: Day 1 · Bench]
+text       38, 190   35x18   "TODAY"
+text      288, 190   76x18   "THIS WEEK: 4"
+text       38, 214  326x31   "DAY 1 · BENCH"
+text       38, 251  326x19   "Bench Press · Barbell Row · Kettlebell Swing"
+text       38, 276  326x18   "12 sets · about 31 min"
+group      22, 499  358x201  #apps
+button     22, 499   84x92   #icon-splitster [Splitster]
+text       35, 516   58x33   "▮━▮"
+text       39, 573   49x18   "Splitster"
+button    114, 499   84x92   #icon-gainzline [Gainzline]
+text      148, 517   15x32   "✉"
+text      129, 573   52x18   "Gainzline"
+button    205, 499   84x92   #icon-record [Record]
+text      236, 517   22x32   "☰"
+text      227, 573   40x18   "Record"
+button    297, 499   84x92   #icon-health [Health]
+text      325, 517   26x32   "♥"
+text      320, 573   36x18   "Health"
+button     22, 608   84x92   #icon-skins [Skins]
+text       53, 626   21x32   "◐"
+text       48, 682   31x18   "Skins"
+text      155, 712   92x29   #focus-chip "SPLITSTER"
+text       22, 752  358x30   "Unaffiliated parody. Not made, endorsed or noticed by any game studio."
+group       6, 794  390x46   #soft-keys
+button    139, 794  123x46   #soft-open [Open]
+text      182, 806   38x23   "OPEN"
+text      185, 850   31x15   "PALMO"
+--- pixels
+ff6b5a ff6b5a ff6b5a ff6b5a fb6958 d95c4e e66152 fa6959 ff6b5a ff6b5a ff6b5a ff6b5a
+fb6b5a ef675b ef675b ef675b ee675b e76459 ea665a ed675b ef675b ef675b ef675b fb6a5a
+934352 6e3f5a 683854 50183b 50183b 673653 6e405b 50183b 531c3e 531c3e 663653 904050
+81334a 591b3f 591b3f 885f33 8b6035 916834 865c33 906734 8c6135 591b3f 591b3f 80324a
+88364e 631f44 631f44 6c3651 6d3852 6f3a54 6d3851 6e3852 6b344f 631f44 631f44 87354e
+83374b 4d2e2e 3b1e2c 36192b 36192b 36192b 36192b 36192b 3d2133 442b3c 412638 80364a
+803849 6d5f5e 5a4d53 473841 6f6468 695e63 54444d 2b1624 2e1927 311d2b 301c29 7d3748
+853a4c 53434c 4e3d46 46343e 5f5158 584950 4c3a44 4a3742 48343f 422d39 2e1726 82394a
+8b3c4f 3b2534 3b2533 3c2735 3c2735 311927 311827 311827 311827 311827 311827 883b4d
+ab435f 812e53 812e53 812e53 812e53 812e53 812e53 812e53 812e53 812e53 812e53 aa435f
+b44664 9c3561 9c3561 9c3561 9c3561 9c3561 9c3561 9c3561 9c3561 9c3561 9c3561 b34663
+bb4967 a53865 a53865 a53865 a53865 a53865 a53865 a53865 a53865 a53865 a53865 ba4867
+c24c6b af3c6a af3c6a af3c6a af3c6a af3c6a af3c6a af3c6a af3c6a af3c6a af3c6a c24b6b
+c94f6d b7416d b7416d b7416d b7416d b7416d b7416d b7416d b7416d b7416d b7416d c84f6d
+cd566b bb5563 bc5364 bd4a6a b84868 bc4a6a bc4a6a b84868 bd4a6a bb4969 ba4968 cc566b
+d26762 c0a975 ba9d68 b1636f 8bbfb4 a48286 c77c73 dcb88b be6268 c57979 bd7e79 d05e67
+d56b61 d5af75 d0a36c ba6768 99a79e af7a78 c7776b d3a07e c36663 d17b78 d2837d d46564
+d86d61 d27d72 d0766b cd6d62 d38075 cf7166 ce6e63 d27d73 cc685d cf7368 d1786d d86d61
+dc745e c8808a cc7f83 d17259 d17259 d17259 d17259 d17259 d17259 d17259 d17259 dc745d
+e07c5a c08293 cd878f d67c54 d67c54 d67c54 d67c54 d67c54 d67c54 d67c54 d67c54 df7c5a
+e48357 de9161 dc8c59 db8650 db8650 db8650 db8650 db8650 db8650 db8650 db8650 e38457
+e78b54 e0904c e0904c e0904c b97740 775c47 785e48 b6753f e0904c e0904c e0904c e78b53
+ec9556 e6a257 e69f52 e69f52 e69f52 e19c50 e19c50 e59f51 e69f52 e6a053 e59c4b eb9350
+c07c45 b2803d b17e38 b17e38 b17e38 b17e38 b17e38 b17e38 b17e38 b17e38 b17e38 c07b42
+a25b39 705325 705325 705325 705325 81683f 836a42 705325 705325 705325 705325 a15b39
+ff6b5a ff6b5a ff6b5a ff6b5a ff6b5a ff6f5e ff6f5e ff6b5a ff6b5a ff6b5a ff6b5a ff6b5a

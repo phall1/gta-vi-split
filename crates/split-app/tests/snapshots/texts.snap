@@ -1,0 +1,95 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #texts
+group       6,  62  390x778  #screen
+group       6,  62  390x30   #status-bar
+text       50,  69   52x16   "VIBE CELL"
+text      173,  68   55x19   #clock "FRI 18:00"
+img       265,  68   80x18   #stars [Wanted level 3 of 5]
+text      265,  68   15x18   "★"
+text      281,  68   15x18   "★"
+text      298,  68   15x18   "★"
+text      314,  68   15x18   "★"
+text      330,  68   15x18   "★"
+group       6,  92  390x700  #app-texts
+text       22, 100  358x18   "GAINZLINE"
+group      22, 118  358x31   #title
+text       22, 118  358x31   "COACH"
+group      22,-130  358x866  #thread
+group      22,-130  300x81   #text-0
+text       36,-120  272x61   "New number. It's Coach. Today's lift is open in Gym. Tap LOG SET when you finish a set. That's the whole app."
+text      328, -65   20x15   "26d"
+group      22, -40  141x40   #text-1
+text       36, -30  113x20   "That'll do. Sleep."
+text      169, -14   20x15   "26d"
+group      22,  11  141x40   #text-2
+text       36,  21  113x20   "That'll do. Sleep."
+text      169,  36   20x15   "24d"
+group      22,  61  300x61   #text-3
+text       36,  71  272x41   "Saw that. 11 sets, 7790 lb. Eat something."
+text      328, 107   19x15   "22d"
+group      22, 131  300x61   #text-4
+text       36, 141  272x41   "15420 lb moved. I'm not going to make a big deal of it."
+text      328, 177   20x15   "20d"
+group      22, 202  220x40   #text-5
+text       36, 212  192x20   "Logged. Don't post about it."
+text      248, 227   18x15   "18d"
+group      22, 252  292x40   #text-6
+text       36, 262  264x20   "16 sets. Logged. Same time tomorrow."
+text      320, 278   18x15   "16d"
+group      22, 302  300x61   #text-7
+text       36, 312  272x41   "11155 lb. The bar didn't complain. Neither should you."
+text      328, 348   18x15   "14d"
+group      22, 373  300x61   #text-8
+text       36, 383  272x41   "8550 lb. The bar didn't complain. Neither should you."
+text      328, 419   18x15   "12d"
+group      22, 443  141x40   #text-9
+text       36, 453  113x20   "That'll do. Sleep."
+text      169, 469   18x15   "10d"
+group      22, 494  292x40   #text-10
+text       36, 504  264x20   "12 sets. Logged. Same time tomorrow."
+text      320, 519   14x15   "8d"
+group      22, 544  194x40   #text-11
+text       36, 554  166x20   "Good. 13 sets. Go home."
+text      222, 569   13x15   "6d"
+group      22, 594  300x61   #text-12
+text       36, 604  272x41   "Saw that. 16 sets, 24940 lb. Eat something."
+text      328, 640   13x15   "4d"
+group      22, 665  300x61   #text-13
+text       36, 675  272x41   "Three days. I'm not mad. The bar is a little mad."
+text      328, 710   22x15   "now"
+group      22, 747  358x35   #replies
+button    119, 747   49x35   #reply-0 [Reply: OK.] "OK."
+button    177, 747  101x35   #reply-1 [Reply: On my way.] "On my way."
+button    286, 747   94x35   #reply-2 [Reply: Not today.] "Not today."
+group       6, 794  390x46   #soft-keys
+button    263, 794  123x46   #soft-back [Back]
+text      341, 806   37x23   "BACK"
+text      185, 850   31x15   "PALMO"
+--- pixels
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1a1b1e 18191b 191b1d 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f
+1d1e21 202125 202125 202125 202125 202124 202225 212225 202125 202125 202125 1d1e21
+25262a 38393b 303134 0f1115 0f1115 303133 353638 0f1115 252729 1c1d21 2e2f32 232428
+2a3638 3e5b59 3f4c4c 292a2d 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 181a1e
+292b2e 404244 3f4042 2c2e31 121419 121419 121419 121419 121419 111318 0f1115 181a1e
+1c1f23 35383d 36393e 2f3238 1c1f26 1b1e26 1b1e26 1b1e26 1b1e26 191c22 15181c 181a1e
+1e2025 3b3e45 3a3d43 383b42 3b3e44 393c42 32353c 191b20 0f1115 0f1115 0f1115 181a1e
+1b1e22 1e2128 1d2128 1c1f27 1f2229 1d2027 1d2128 1a1d23 171a20 111318 0f1115 181a1e
+1c1e23 313339 2f3238 3d4044 31343a 33353b 34363c 35383d 313439 191c21 101216 181a1e
+1e2126 3c3f45 35383f 3a3e44 3a3d43 383b41 3b3e44 35393f 1f232b 191c22 0f1115 181a1e
+1d1f24 3c3f44 34373d 393c41 36393f 1d2128 1c2027 1c2027 1c2027 191d23 14161b 181a1e
+1d2025 3e4146 33363d 393c41 383b41 36393f 393c41 33373d 1d2129 171b21 0f1115 181a1e
+1d2025 3c3f45 35383e 393c42 363a40 1e222a 1d2129 1d2129 1d2129 1a1e24 14161a 181a1e
+1d1f24 383a40 373a3f 383b40 26292f 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 181a1e
+1b1e22 1c1f27 1c1f27 1c1f27 1a1e25 1d2026 14171c 14171c 14171c 101216 0f1115 181a1e
+1d2025 373a40 34383e 41444a 393c42 373a40 393c42 393c42 35383e 1b1e24 0f1115 181a1e
+1d1f24 373a3f 32353b 36383e 36383e 35383d 14171c 0f1115 0f1115 0f1115 0f1115 181a1e
+1b1e22 1c1f27 1c1f27 1c1f27 1c1f27 1c1f27 1d2027 15181d 15171d 121419 0f1115 181a1e
+1f2127 4f5156 55585c 3c3f45 383b41 3f4247 373a40 2f3239 1e222a 191c23 0f1115 181a1e
+1b1e22 1f2229 1f222a 20242b 1c1f27 1c1f27 1c1f27 1c1f27 1c1f27 181b21 121418 181a1e
+1f2127 47494e 46484d 35383e 36393f 393c42 35383f 36393f 2c3037 191c23 0f1115 181a1e
+1b1e22 272a30 282a30 1a1d24 191c23 191c23 191c23 191c23 191c23 17191f 15171b 181a1e
+181a1e 0f1115 0f1115 114341 15867b 13655e 15887d 15887d 13655e 148479 14857a 1a4140
+17191d 0f1215 0f1215 101f21 123c3b 112c2c 124240 12423f 102627 124240 124240 172225
+151619 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 0e1012 3c2220 251d1e
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f 222326 212326 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f

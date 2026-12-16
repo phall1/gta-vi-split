@@ -10,6 +10,7 @@
 //!   effects, and the clock is frozen, so a scene renders the same pixels on
 //!   every run.
 
+pub mod fonts;
 pub mod host;
 pub mod storage;
 pub mod view;
@@ -39,13 +40,17 @@ pub struct AppState {
 impl AppState {
     /// A named scene from `split_core::scenes` with a fake host.
     pub fn scene(name: &str) -> Self {
+        fonts::register();
         let core = scenes::scene(name).unwrap_or_else(|| panic!("no scene named {name}"));
         AppState { core, ..Default::default() }
     }
 
     /// The real app: load the career, start the clock, ask the host what HealthKit says.
     pub fn native() -> Self {
+        fonts::register();
         let core = State::new(storage::load().unwrap_or_default(), now_unix());
+        // Launch can deliver a coach text; keep it so it isn't sent twice.
+        storage::save(&core.career);
         AppState { core, host: Host::Native, recorded: Vec::new(), last_tick: 0.0 }
     }
 
@@ -83,7 +88,8 @@ impl AppState {
         if !matches!(self.host, Host::Native) {
             return changed;
         }
-        let counting = self.core.session.as_ref().is_some_and(|w| w.rest.is_some());
+        // Redraw every frame while a rest counts down or a banner is up.
+        let counting = self.core.session.as_ref().is_some_and(|w| w.rest.is_some()) || self.core.notice.is_some();
         self.send(tx, Intent::Tick(now_unix()));
         if counting || t - self.last_tick >= 30.0 {
             self.last_tick = t;
@@ -98,12 +104,15 @@ impl AppState {
 
 pub fn haptic(buzz: Buzz) -> Haptic {
     match buzz {
-        Buzz::Tap => Haptic::Impact(ImpactStrength::Light),
+        // The phone's grammar: a light tick when selection moves, a medium
+        // tap on open, a double pulse when a text lands.
+        Buzz::Tap => Haptic::Impact(ImpactStrength::Medium),
         Buzz::Step => Haptic::Selection,
         Buzz::Set => Haptic::Impact(ImpactStrength::Heavy),
         Buzz::Success => Haptic::Notify(HapticOutcome::Success),
         Buzz::Warning => Haptic::Notify(HapticOutcome::Warning),
         Buzz::Failure => Haptic::Notify(HapticOutcome::Error),
+        Buzz::Notify => Haptic::Notify(HapticOutcome::Success),
     }
 }
 
@@ -120,10 +129,10 @@ macro_rules! scene_table {
 }
 
 pub static SCENE_TABLE: &[(&str, fn(&mut AppState))] = scene_table![
-    "boot", "phone-new", "phone", "phone-five-stars", "missions", "briefing", "workout-start",
-    "workout", "rest", "bail-confirm", "passed", "passed-saving", "passed-offline",
-    "passed-save-failed", "wasted", "rap-sheet-empty", "rap-sheet", "health-connect",
-    "health-requesting", "health-denied", "health-unavailable", "health-empty", "health",
+    "gym-first-launch", "gym", "gym-rest", "gym-mid", "gym-five-stars", "home", "home-unread",
+    "texts", "summary", "summary-saving", "summary-offline", "summary-save-failed",
+    "record-empty", "record", "health-connect", "health-requesting", "health-denied",
+    "health-unavailable", "health-empty", "health", "home-candy-shell", "home-tile", "skins",
 ];
 
 /// The iPhone 17 Pro in points.
@@ -139,7 +148,7 @@ fn spec(init: fn() -> AppState) -> AppSpec<AppState> {
 
 /// The headless/desktop app (fake host, frozen clock) used for `--snap` and `--scene`.
 pub fn preview_app() -> App<AppState> {
-    App::new(spec(|| AppState::scene("boot")))
+    App::new(spec(|| AppState::scene("gym-first-launch")))
 }
 
 /// The real app, as the iOS host embeds it.

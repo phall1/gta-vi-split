@@ -53,48 +53,70 @@ final class HealthKitFlowUITests: XCTestCase {
         }
     }
 
-    func testPassingAMissionWritesAWorkoutAndReadsItBack() {
-        tap("PRESS START")
-        shot("phone")
-        tap("HEALTH")
-        tap("CONNECT HEALTH")
-        answerHealthSheet(allow: true)
-        see("Cleared")
-        tap("Back")
-        tap("MISSIONS")
-        tap("Mission I: The Bank Job")
-        shot("briefing")
-        tap("START MISSION")
-        tap("SET DONE")
-        see("Lay low")
-        shot("rest")
-        tap("Skip rest")
-        tap("SET DONE")
-        tap("Skip rest")
-        tap("Finish early")
-        see("Logged to Apple Health", timeout: 20)
-        shot("mission-passed-logged")
-        tap("CONTINUE")
-        tap("HEALTH")
-        see("GTA VI Split: The Bank Job", timeout: 20)
-        shot("health-read-back")
+    /// Done criterion 9: a cold launch lands on today's lift; one tap logs a
+    /// prefilled set and the rest timer starts. Counts the taps.
+    func testColdLaunchToALoggedSetIsOneTap() {
+        var taps = 0
+        let logSet = element("LOG SET")
+        XCTAssertTrue(logSet.waitForExistence(timeout: 15), "launch didn't land on today's lift.\n\(app.debugDescription)")
+        see("BENCH PRESS")
+        shot("cold-launch")
+        logSet.tap()
+        taps += 1
+        // Rune's rest card flattens into its children in UIKit; the countdown carries the id.
+        let rest = app.descendants(matching: .any).matching(identifier: "rest-clock").firstMatch
+        XCTAssertTrue(rest.waitForExistence(timeout: 5), "rest timer didn't start.\n\(app.debugDescription)")
+        see("1/12 SETS")
+        shot("one-tap-logged")
+        XCTAssertLessThanOrEqual(taps, 2)
+        print("TAPS FROM COLD LAUNCH TO A LOGGED SET: \(taps)")
     }
 
-    func testDenyingHealthKeepsTheGameRunning() {
-        tap("PRESS START")
-        tap("HEALTH")
+    private func tapPrefix(_ prefix: String) {
+        let e = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        XCTAssertTrue(e.waitForExistence(timeout: 10), "\(prefix)… never appeared.\n\(app.debugDescription)")
+        e.tap()
+    }
+
+    func testFinishingASessionWritesAWorkoutAndReadsItBack() {
+        shot("gym")
+        tap("Back")
+        tap("Health")
+        tap("CONNECT HEALTH")
+        answerHealthSheet(allow: true)
+        see("READING APPLE HEALTH")
+        tap("Back")
+        tap("Splitster")
+        tap("LOG SET")
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "rest-clock").firstMatch.waitForExistence(timeout: 5))
+        shot("rest")
+        tap("LOG SET")
+        tap("Finish")
+        see("SAVED TO APPLE HEALTH", timeout: 20)
+        shot("session-saved")
+        tap("Back")
+        tap("Health")
+        see("GTA VI Split: Day 1 · Bench", timeout: 20)
+        shot("health-read-back")
+        tap("Back")
+        shot("home")
+        tapPrefix("Gainzline")
+        see("Coach doesn't")
+        shot("texts")
+    }
+
+    func testDenyingHealthKeepsTheGymWorking() {
+        tap("Back")
+        tap("Health")
         tap("CONNECT HEALTH")
         answerHealthSheet(allow: false)
-        see("ACCESS DENIED")
+        see("NOT CONNECTED")
         shot("health-denied")
         tap("Back")
-        tap("MISSIONS")
-        tap("Mission II: Rooftop Getaway")
-        tap("START MISSION")
-        tap("SET DONE")
-        tap("Skip rest")
-        tap("Finish early")
-        see("Off the books")
-        shot("mission-passed-offline")
+        tap("Splitster")
+        tap("LOG SET")
+        tap("Finish")
+        see("NOT IN APPLE HEALTH")
+        shot("session-offline")
     }
 }

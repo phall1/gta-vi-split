@@ -16,28 +16,26 @@ final class PromoUITests: XCTestCase {
         Thread.sleep(forTimeInterval: pause)
     }
 
-    /// Clip 1: "WASTED". Straight into a mission, two sets, then bail.
-    func testPromoWasted() {
-        Thread.sleep(forTimeInterval: 1.2)
-        tap("PRESS START", pause: 1.0)
-        tap("MISSIONS", pause: 0.8)
-        tap("Mission III: Highway Pursuit", pause: 1.2)
-        tap("START MISSION", pause: 1.0)
+    /// Clip 1: "one tap". Cold launch, log sets, the rest timer, finish, the coach's text.
+    func testPromoOneTap() {
+        Thread.sleep(forTimeInterval: 2.5)
+        tap("LOG SET", pause: 2.4)
         tap("LB up", pause: 0.3)
-        tap("LB up", pause: 0.3)
-        tap("SET DONE", pause: 1.6)
-        tap("Skip rest", pause: 0.6)
-        tap("SET DONE", pause: 1.0)
-        tap("Skip rest", pause: 0.6)
-        tap("Bail", pause: 1.4)
-        tap("I'm out (WASTED)", pause: 3.0)
+        tap("LB up", pause: 0.6)
+        tap("LOG SET", pause: 1.6)
+        tap("LOG SET", pause: 1.2)
+        tap("Finish", pause: 3.5)
+        tap("Back", pause: 1.0)
+        let texts = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Gainzline'")).firstMatch
+        if texts.waitForExistence(timeout: 5) { texts.tap() }
+        Thread.sleep(forTimeInterval: 3.0)
     }
 
-    /// Clip 2: "MISSION PASSED". Connect Health, run a mission, get logged.
-    func testPromoPassed() {
+    /// Clip 2: Apple Health. Connect, log, finish, read it back.
+    func testPromoHealth() {
         Thread.sleep(forTimeInterval: 1.0)
-        tap("PRESS START", pause: 0.8)
-        tap("HEALTH", pause: 0.8)
+        tap("Back", pause: 0.8)
+        tap("Health", pause: 0.8)
         tap("CONNECT HEALTH", pause: 1.5)
         let allOn = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Turn On All'")).firstMatch
         if allOn.waitForExistence(timeout: 15) {
@@ -45,19 +43,14 @@ final class PromoUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.6)
             app.buttons["Allow"].tap()
         }
-        Thread.sleep(forTimeInterval: 1.2)
+        Thread.sleep(forTimeInterval: 1.5)
         tap("Back", pause: 0.8)
-        tap("Radio: FLEX FM 98.6. Tap to change station", pause: 0.7)
-        tap("Radio: REP CITY RADIO 101.1. Tap to change station", pause: 0.9)
-        tap("MISSIONS", pause: 0.8)
-        tap("Mission I: The Bank Job", pause: 1.4)
-        tap("START MISSION", pause: 1.0)
+        tap("Splitster", pause: 1.0)
         for _ in 0..<3 {
-            tap("SET DONE", pause: 1.2)
-            tap("Skip rest", pause: 0.5)
+            tap("LOG SET", pause: 1.2)
         }
-        tap("Finish early", pause: 4.0)
-        tap("CONTINUE", pause: 0.8)
-        tap("RAP SHEET", pause: 2.5)
+        tap("Finish", pause: 3.5)
+        tap("Back", pause: 0.8)
+        tap("Health", pause: 3.0)
     }
 }

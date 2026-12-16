@@ -1,0 +1,94 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #gym
+group       6,  62  390x778  #screen
+group       6,  62  390x30   #status-bar
+text       50,  69   52x16   "VIBE CELL"
+text      172,  68   59x19   #clock "TUE 18:00"
+img       265,  68   80x18   #stars [Wanted level 0 of 5]
+text      265,  68   15x18   "★"
+text      281,  68   15x18   "★"
+text      298,  68   15x18   "★"
+text      314,  68   15x18   "★"
+text      330,  68   15x18   "★"
+group       6,  92  390x700  #app-gym
+text       22, 100   60x18   "SPLITSTER"
+text      326, 100   54x18   "1/12 SETS"
+text       22, 126  358x31   #day-title "DAY 1 · BENCH"
+group      22, 165  358x34   #days
+button     22, 165   55x34   #day-0 [Day 1: Bench]
+text       47, 172    5x20   "1"
+button     83, 165   55x34   #day-1 [Day 2: Pull]
+text      106, 172    8x20   "2"
+button    143, 165   55x34   #day-2 [Day 3: Squat]
+text      167, 172    8x20   "3"
+button    204, 165   55x34   #day-3 [Day 4: Volume]
+text      227, 172    9x20   "4"
+button    265, 165   55x34   #day-4 [Day 5: Hinge]
+text      288, 172    8x20   "5"
+button    325, 165   55x34   #day-5 [Day 6: Conditioning]
+text      349, 172    8x20   "6"
+group      22, 207  358x6    #progress
+group      22, 225  358x82   #lift
+text       22, 225  358x18   "SET 2 OF 5 · BARBELL"
+text       22, 244  358x42   #lift-name "BENCH PRESS"
+text       22, 288  358x19   "5 × 5 · rest 2:30"
+group      22, 319  173x155  #load
+text      102, 331   14x18   "LB"
+text       76, 354   66x46   "185"
+button     46, 406   56x56   #load-down [LB down]
+text       67, 416   14x35   "–"
+button    116, 406   56x56   #load-up [LB up]
+text      134, 416   19x35   "+"
+group     207, 319  173x155  #reps
+text      279, 331   28x18   "REPS"
+text      282, 354   23x46   "5"
+button    231, 406   56x56   #reps-down [REPS down]
+text      252, 416   14x35   "–"
+button    301, 406   56x56   #reps-up [REPS up]
+text      319, 416   19x35   "+"
+status     22, 486  358x160  #rest [Resting]
+text       38, 511  161x18   "REST"
+text       38, 530  161x19   "Drink water. Look casual."
+text      264, 502  100x56   #rest-clock "2:10"
+button     38, 582  158x48   #rest-more [+30 s]
+text       99, 596   36x20   "+30 S"
+button    206, 582  158x48   #rest-skip [Skip rest]
+text      252, 596   66x20   "SKIP REST"
+button     22, 714  358x68   #log-set [LOG SET]
+text      149, 732  104x31   "LOG SET"
+group       6, 794  390x46   #soft-keys
+button     16, 794  123x46   #soft-undo [Undo]
+text       24, 806   38x23   "UNDO"
+button    139, 794  123x46   #soft-finish [Finish]
+text      177, 806   47x23   "FINISH"
+button    263, 794  123x46   #soft-back [Back]
+text      341, 806   37x23   "BACK"
+text      185, 850   31x15   "PALMO"
+--- pixels
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1a1b1e 18191b 191b1d 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f
+1d1e21 202125 202125 202125 202125 202124 202225 212225 202125 202125 202125 1d1e21
+25262a 38393b 303134 0f1115 0f1115 2f3033 393a3c 0f1115 131519 131519 2e2f32 232428
+292a2a 33322e 282823 181816 222017 1f1d17 101115 0f1115 0f1115 15171b 23262b 212327
+383423 6a5922 41391d 4c4321 726126 655624 161718 101217 111318 101216 111318 191b1f
+4d4427 dab437 453f28 21252d 1d2028 20242c 20242b 1d2028 21252d 1d2028 21252d 1e2126
+262c27 253026 142123 152829 14181b 141519 131519 141619 141619 141619 141619 1a1c20
+3a4041 656e6c 757b79 63706d 5c5e5e 6b6b6a 626261 444445 0f1115 0f1115 0f1115 181a1e
+2f3134 4a4b4c 4e4f51 4b4c4e 27282a 3c3d3e 3f4041 2e2f31 0f1115 0f1115 0f1115 181a1e
+1b1d21 171a21 171a21 181b22 171a21 15181d 15181d 171a21 191d23 181b21 171a21 1a1d21
+1f2127 1e222a 3a3d42 4f5256 23272e 1c2027 1c2027 1e222a 45484e 23272e 1e222a 1f2127
+1f2227 1e222a 56575a 81807f 292c33 1c2028 1c2027 1e222a 525356 20242b 1e222a 1f2227
+1f2227 171b21 1a1c1f 191c23 1d1f22 1c2028 1d2028 191b1e 181b22 1f2125 171a20 1f2227
+1e2126 191c23 13151a 1a1e25 16181c 1c2027 1c2027 12151a 1a1d24 171a1f 191c22 1e2127
+1a2528 192b30 192b30 192b30 192b30 18292e 18292e 192b30 192b30 192b30 192b30 1a2528
+1d2f32 274246 252930 24282f 252930 24272f 1e222a 1f222a 777777 777776 818180 1d2e31
+1d2f32 2c4347 2f4b4d 2d484b 2f4b4e 2e4a4d 1d393d 1e3a3e 556e6d 3f4e50 4f5154 1d2e31
+1d2f32 1f2f35 1e3137 2e4045 1e3137 1f3238 1f3238 293b40 314347 29353b 21252e 1d2e31
+1d2f32 1f242c 1f232c 373a41 1f232b 1f242c 1f242c 2d3138 373a41 292d35 20242c 1d2e31
+191f22 122325 122325 122325 122325 122325 122325 122325 122325 122325 122325 191f22
+181a1e 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 0f1115 181a1e
+363223 a98c2f a98d2f a98d2f a68a2e 9f842d 9f842d a1862d a98d2f a98d2f a98d2f 393523
+514827 ffd23f ffd23f ffd23f d0ac35 a0852b ac8e2d d9b337 ffd23f ffd23f ffd23f 564c28
+1a1c1d 39321a 39331a 39331a 39331a 39331a 39331a 39331a 39331a 39331a 39321a 1b1c1d
+162324 113735 0e1012 0e1012 0e1012 353637 373839 0e1012 0e1012 0e1012 3c2220 251d1e
+1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f 222326 212326 1b1c1f 1b1c1f 1b1c1f 1b1c1f 1b1c1f

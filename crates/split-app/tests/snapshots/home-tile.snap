@@ -1,0 +1,71 @@
+--- tree
+group       0,   0  402x874  #root
+group       0,   0  402x874  #home
+group       6,  62  390x778  #screen
+group       6,  62  390x30   #status-bar
+text       50,  69   52x16   "VIBE CELL"
+text      172,  68   59x19   #clock "TUE 18:00"
+img       265,  68   80x18   #stars [Wanted level 0 of 5]
+text      265,  68   15x18   "★"
+text      281,  68   15x18   "★"
+text      298,  68   15x18   "★"
+text      314,  68   15x18   "★"
+text      330,  68   15x18   "★"
+group       6,  92  390x700  #app-home
+text      104, 106  193x35   "GTA VI SPLIT"
+text      106, 143  189x19   "Six lifts. Six days. One phone."
+button     22, 174  358x135  #today [Today: Day 1 · Bench]
+text       38, 190   35x18   "TODAY"
+text      288, 190   76x18   "THIS WEEK: 4"
+text       38, 214  326x31   "DAY 1 · BENCH"
+text       38, 251  326x19   "Bench Press · Barbell Row · Kettlebell Swing"
+text       38, 276  326x18   "12 sets · about 31 min"
+group      22, 499  358x201  #apps
+button     22, 499   84x92   #icon-splitster [Splitster]
+text       35, 516   58x33   "▮━▮"
+text       39, 573   49x18   "Splitster"
+button    114, 499   84x92   #icon-gainzline [Gainzline]
+text      148, 517   15x32   "✉"
+text      129, 573   52x18   "Gainzline"
+button    205, 499   84x92   #icon-record [Record]
+text      236, 517   22x32   "☰"
+text      227, 573   40x18   "Record"
+button    297, 499   84x92   #icon-health [Health]
+text      325, 517   26x32   "♥"
+text      320, 573   36x18   "Health"
+button     22, 608   84x92   #icon-skins [Skins]
+text       53, 626   21x32   "◐"
+text       48, 682   31x18   "Skins"
+text      155, 712   92x29   #focus-chip "SPLITSTER"
+text       22, 752  358x30   "Unaffiliated parody. Not made, endorsed or noticed by any game studio."
+group       6, 794  390x46   #soft-keys
+button    139, 794  123x46   #soft-open [Open]
+text      182, 806   38x23   "OPEN"
+text      185, 850   31x15   "PALMO"
+--- pixels
+050505 050505 050505 050505 050505 050505 050505 050505 050505 050505 050505 050505
+050505 070707 070707 070707 070707 070707 070707 070707 070707 070707 070707 050505
+121212 30302e 282726 050506 050505 262625 31302f 050505 090909 09090a 262524 101010
+080808 060606 060606 68561d 68571d 746020 64541c 725f1f 6a581d 060606 060606 080808
+080808 060607 060607 22221f 262522 272624 252422 262522 21201e 060607 060607 080808
+0b0b0d 282316 131312 0d0e11 0d0e11 0d0e11 0d0e11 0d0e11 151719 1f2024 1a1c1f 0b0c0d
+0c0d0e 5d5b54 484848 313233 60605f 595959 3e3e3f 0d0e11 0f1014 131519 121317 0c0d0e
+0d0d0f 3d3d3e 363638 2c2c2f 4b4b4c 434344 333335 2e2f31 2b2b2e 232427 0d0e12 0d0d0f
+0d0e0f 1a1c20 1a1c20 1c1e21 1c1e22 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0e0f
+0a0b0c 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0a0b0c
+0a0b0c 090a0b 090a0b 090a0b 090a0b 090a0b 090a0b 090a0b 090a0b 090a0b 090a0b 0a0b0c
+0b0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0a0b0c 0b0b0c
+0b0c0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0a0b0d 0b0c0d
+0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e
+11110f 292514 292514 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0b0c0e 0c0d0e
+232013 c8a533 b99930 0e302f 29bfaf 115f58 715523 ebb247 3b2e18 b85a50 e77769 0c0d0f
+221f13 c7a433 ba9a31 0d2726 1a8d82 104944 55421e ae8435 2e2616 893d36 ac4d43 0c0d0f
+0d0e10 303032 242426 141518 353536 1c1d1f 17181b 303132 0d0e10 1f2022 28282a 0d0e10
+0d0e10 9c386e 832e5d 0d0e11 0d0e11 0d0e11 0d0e11 0d0e11 0d0e11 0d0e11 0d0e11 0d0e10
+0d0e11 c74c8d a63a74 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0f12 0d0e11
+0e0f11 26282a 1b1d1f 0e0f13 0e0f13 0e0f13 0e0f13 0e0f13 0e0f13 0e0f13 0e0f13 0e0f11
+0e0f12 0e1013 0e1013 0e1013 0d0e12 323334 343435 0d0e11 0e1013 0e1013 0e1013 0e0f12
+161719 252628 1e1f22 1e1f22 1d1f21 1c1e21 1d1f21 1c1e21 1d1f21 1e2022 141619 0e1012
+121316 16181c 0f1215 0f1215 0f1215 0f1215 0f1215 0f1215 0f1215 0f1215 0f1215 0f1013
+090b0c 0b0d10 0b0d10 0b0d10 0b0d10 2a2b2c 2e2f30 0b0d10 0b0d10 0b0d10 0b0d10 090b0c
+050505 050505 050505 050505 050505 070707 070707 050505 050505 050505 050505 050505

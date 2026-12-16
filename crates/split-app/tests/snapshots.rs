@@ -169,8 +169,8 @@ fn every_screen_state_matches_its_snapshot() {
 }
 
 #[test]
-fn tapping_through_a_mission_reaches_mission_passed() {
-    let mut rt = Runtime::new(AppState::scene("phone-new"), view, PHONE, Env::new(true, 1.0));
+fn tapping_through_a_session_saves_it() {
+    let mut rt = Runtime::new(AppState::scene("gym-first-launch"), view, PHONE, Env::new(true, 1.0));
     rt.set_safe_area(SAFE);
     rt.frame(0.0);
     let mut t = 0.0;
@@ -181,13 +181,39 @@ fn tapping_through_a_mission_reaches_mission_passed() {
         t += 1.0 / 60.0;
         rt.frame(t);
     };
-    tap(&mut rt, "next-mission");
-    tap(&mut rt, "start-mission");
-    tap(&mut rt, "complete-set");
+    tap(&mut rt, "log-set");
     assert!(rt.find("rest").is_some(), "rest timer shows after a set");
-    tap(&mut rt, "rest-skip");
-    tap(&mut rt, "finish");
-    assert!(rt.find("passed-title").is_some());
+    tap(&mut rt, "log-set");
+    tap(&mut rt, "soft-undo");
+    assert_eq!(rt.state.core.session.as_ref().unwrap().sets_done(), 1);
+    tap(&mut rt, "soft-finish");
+    assert!(rt.find("summary-title").is_some());
+    tap(&mut rt, "soft-back");
+    tap(&mut rt, "icon-gainzline");
+    assert!(rt.find("thread").is_some());
+    tap(&mut rt, "reply-0");
+    assert!(rt.state.core.career.texts.last().is_some_and(|t| t.mine));
     let fx: Vec<_> = rt.state.recorded.iter().map(|e| format!("{e:?}")).collect();
     assert!(fx.iter().any(|e| e.starts_with("Persist")), "{fx:?}");
+}
+
+/// Done criterion 9 through the real view: a cold launch renders today's lift,
+/// and ONE tap on the LOG SET button logs a prefilled set and starts the rest timer.
+#[test]
+fn cold_launch_to_a_logged_set_takes_one_tap() {
+    let mut rt = Runtime::new(AppState::scene("gym-first-launch"), view, PHONE, Env::new(true, 1.0));
+    rt.set_safe_area(SAFE);
+    rt.frame(0.0);
+    assert!(rt.find("lift-name").is_some(), "launch lands on today's lift");
+    let mut taps = 0;
+    let (x, y) = rt.find("log-set").expect("LOG SET on the launch screen");
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    taps += 1;
+    rt.frame(1.0 / 60.0);
+    let w = rt.state.core.session.as_ref().unwrap();
+    assert_eq!(w.sets_done(), 1);
+    assert!(w.rest.is_some() && rt.find("rest-clock").is_some(), "rest timer running and on screen");
+    assert!(taps <= 2);
+    println!("cold launch to a logged set: {taps} tap(s)");
 }

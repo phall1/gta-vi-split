@@ -28,7 +28,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// Hosts the Rust-built RuneView and wires the effect bridge to it.
 final class RuneController: UIViewController {
-    override var prefersStatusBarHidden: Bool { false }
+    // The in-game phone has its own status bar, so the real one stays out of the way.
+    override var prefersStatusBarHidden: Bool { true }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
     override func loadView() {

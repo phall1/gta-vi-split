@@ -1,40 +1,54 @@
 # GTA VI Split
 
-**Grand Theft Abs. Six missions. Zero chill.**
+**Six lifts. Six days. One phone.**
 
-A real six-day lifting split dressed up as a crime spree, for iPhone. Every training day is a mission, every lift has a crew name ("Pressing Charges", "Lifting the Evidence"), skipping days raises your wanted level, finishing a workout is **MISSION PASSED** and bailing is **WASTED**. Passed missions are saved to Apple Health as strength workouts.
+A gym app that lives on a character's in-game phone, for iPhone. The whole screen is an original handset: bezel, status bar with a clock and wanted stars, soft keys, an app grid. The workout app on it, **Splitster**, opens straight to today's lift; **one tap on LOG SET** logs a set with weight and reps prefilled from last time and starts the rest timer. Your coach texts you in **Gainzline**. Finished sessions are saved to Apple Health as strength workouts. Workouts are not missions; there's nothing to win.
+
+The default split is six lifts on three pieces of gear: squat, bench press, deadlift, pull-up, kettlebell swing and barbell row, on a barbell, a kettlebell and a pull-up bar. Lifts and equipment are data ([`program.rs`](crates/split-core/src/program.rs)), so more can be added without touching anything else.
 
 It's a meme app with a second job: showing what [phux](https://github.com/no-phux/phux)'s stack, the [Rune](https://github.com/anomalyco/rune) native UI framework behind a thin Effect-style adapter, can do. No accounts, no backend, no analytics, no third-party SaaS.
 
 > **Unaffiliated parody.** Not made, endorsed or noticed by any game studio. All art, copy, place names and characters are original. No third-party game logos, fonts, screenshots, music or footage are used. The name and tagline live in one file, [`crates/split-core/src/brand.rs`](crates/split-core/src/brand.rs), so they can be swapped in one line.
 
 <p align="center">
-  <img src="docs/screenshots/01-boot.png" width="24%" alt="Boot screen: GRAND THEFT ABS, VI SPLIT, press start">
-  <img src="docs/screenshots/02-phone.png" width="24%" alt="The in-game phone: cash, wanted stars, next mission, radio">
-  <img src="docs/screenshots/03-rest.png" width="24%" alt="Rest timer: lay low">
-  <img src="docs/screenshots/04-passed.png" width="24%" alt="MISSION PASSED, logged to Apple Health">
+  <img src="docs/screenshots/01-gym.png" width="24%" alt="Cold launch: Splitster open on Day 1, bench press 135 × 5, LOG SET">
+  <img src="docs/screenshots/02-rest.png" width="24%" alt="One tap later: set logged, rest timer running">
+  <img src="docs/screenshots/03-denied.png" width="24%" alt="Health not connected: the gym app keeps working">
+  <img src="docs/screenshots/04-logged.png" width="24%" alt="Session logged, with a Gainzline text from the coach">
 </p>
-<p align="center">
-  <img src="docs/screenshots/05-health-sheet.png" width="24%" alt="The system Health permission sheet">
-  <img src="docs/screenshots/06-health.png" width="24%" alt="Health screen reading the saved workout back">
-  <img src="docs/screenshots/07-denied.png" width="24%" alt="Health access denied: the game keeps running">
-  <img src="docs/screenshots/08-wasted.png" width="24%" alt="WASTED">
-</p>
-
-<sub>All eight are real iPhone 17 Pro simulator (iOS 26.2) captures taken while the XCUITest suite drove the app.</sub>
+<sub>All four are real iPhone 17 Pro simulator (iOS 26.2) captures, taken while the XCUITest suite drove the app. Every other screen (home grid, Gainzline thread, skins, Health read-back) is in the App Store set in <a href="appstore/screenshots/6.9-inch">appstore/screenshots/6.9-inch</a>, rendered by Rune headlessly.</sub>
 
 ## The split
 
-| Mission | Day | Lifts (crew names) |
-| --- | --- | --- |
-| I · The Bank Job | Push | Pressing Charges (bench), Hands Up (Voluntarily) (OHP), Uphill Getaway, Dipping From the Scene, Pushing Your Luck |
-| II · Rooftop Getaway | Pull | Lifting the Evidence (deadlift), Scaling the Fence (pull-up), Rowing to the Getaway Boat, Checking the Mirrors, Curling the Briefcase |
-| III · Highway Pursuit | Legs | Ducking the Chopper (squat), Flooring It, Walking It Off, Kicking the Door In, Tiptoeing Past the Guards |
-| IV · Yacht Party Pump | Upper | Raising the Anchor, Spreading Your Wings (Illegally), Hugging the Getaway Driver, Hammering Out the Deal, Interrogation Technique |
-| V · Swamp Run | Posterior chain | Picking the Lock (Low) (RDL), Hip-Checking the Bouncer, Kicking Off the Swamp Mud, Carrying the Loot, Looking Over Your Shoulder |
-| VI · Beach Patrol | Core + conditioning | Swinging the Bag, Hanging Off the Chopper, Diving for Cover, Hiding Under the Pier, Shaking the Tail |
+| Day | Lifts (sets × reps) |
+| --- | --- |
+| 1 · Bench | Bench press 5×5, barbell row 4×8, kettlebell swing 3×15 |
+| 2 · Pull | Pull-up 5×6, deadlift 3×5, barbell row 3×10 |
+| 3 · Squat | Back squat 5×5, pull-up 3×8, kettlebell swing 3×15 |
+| 4 · Volume | Bench press 4×10, pull-up 4×8, barbell row 4×12 |
+| 5 · Hinge | Deadlift 5×3, kettlebell swing 5×15, barbell row 3×8 |
+| 6 · Conditioning | Kettlebell swing 10×10, back squat 3×10, pull-up 3×8 |
 
-Also: loads that carry over between sessions, a rest timer that tells you to lay low, cash ($1 per pound moved), respect and ranks from *Couch Suspect* to *Vibe City Legend*, a wanted level that rises one star per skipped day, five fake radio stations, loading-screen tips, a rap sheet, and haptics on every tap, set and outcome. Sound-free on purpose. Works offline; the only storage is one JSON file on the phone.
+Equipment: barbell, kettlebell, pull-up bar. Nothing else.
+
+## Logging a set: 1 tap
+
+Measured: **1 tap from cold launch to a logged set, with the rest timer running.** The phone boots into Splitster on today's lift with weight and reps prefilled from last time (per day and lift), so the first tap is LOG SET. Tapping LOG SET during a rest ends the rest and logs the next set. There are no onboarding screens and no confirmation dialogs: Undo and Finish are soft keys, and the day picker is on the same screen. Three tests check it:
+
+- `cold_launch_to_a_logged_set_is_one_tap` (core, intent replay),
+- `cold_launch_to_a_logged_set_takes_one_tap` (the real Rune view, headless, taps the LOG SET button by its key),
+- `testColdLaunchToALoggedSetIsOneTap` (XCUITest on the simulator from a fresh install; prints `TAPS FROM COLD LAUNCH TO A LOGGED SET: 1`).
+
+## The phone
+
+- **Home:** a Today card (next session, sets, sessions this week) over a 4-column grid of rounded-square icons: Splitster, Gainzline, Record, Health, Skins. The selected app gets a thick yellow ring and its name in a chip; Gainzline shows an unread dot.
+- **Status bar and HUD:** carrier (VIBE CELL), signal, the phone's clock in day-and-time form, battery, and five wanted stars: one per day since your last session.
+- **Soft keys:** every app has a feature-phone strip at the bottom (Undo · Finish · Back in Splitster, Back everywhere else).
+- **Gainzline:** coaching arrives as texts, deadpan and short, with in-phone notification banners and a double-pulse haptic. Pre-written reply chips; the coach doesn't read them.
+- **Skins:** Chrome (graphite, glossy icons), Candy Shell (coral plastic, washed icons) and Tile (flat blocks on black). Skins change the shell, wallpaper and icons, never the features.
+- **Type:** Rubik, Barlow Condensed and Lilita One, bundled under the SIL Open Font License ([`crates/split-app/fonts/`](crates/split-app/fonts)).
+
+Haptics: a light tick for steppers, a medium tap when an app opens, a heavy thump for a logged set, a double pulse for a text. Sound-free on purpose. Works offline; the only storage is one JSON file on the phone.
 
 ## Run it
 
@@ -54,7 +68,7 @@ open -a Simulator
 
 The Xcode build runs `scripts/build-rust.sh`, which builds the Rust app as a static library for the simulator (or device) slice. The first build compiles Rune and takes a while; after that it's incremental. Opening `ios/GTAVISplit.xcodeproj` in Xcode and pressing Run works too.
 
-HealthKit end-to-end (fresh install per scenario, taps the real Health sheet, writes a workout, reads it back, then checks the denied path):
+End to end on the simulator (fresh install per scenario: the one-tap check, then the real Health sheet with a workout written and read back, then the denied path):
 
 ```sh
 scripts/sim-e2e.sh                          # iPhone 17 Pro, iOS 26.2
@@ -64,10 +78,10 @@ scripts/sim-e2e.sh                          # iPhone 17 Pro, iOS 26.2
 
 ```sh
 cargo test -p split-app --test snapshots -- --nocapture
-# 23 screen states rendered and checked in 443.54ms
+# 23 screen states rendered and checked in 438.86ms
 ```
 
-Every screen state (boot, empty phone, veteran phone, five-star wanted, mission list, briefing, first set, mid-mission, rest timer, bail dialog, mission passed with Health saved / saving / off / failed, wasted, empty and full rap sheet, Health connect / waiting / denied / unavailable / empty / full) is a named scene in [`split-core/src/scenes.rs`](crates/split-core/src/scenes.rs). Scenes are built by **replaying intents** through the real `update`, never by poking fields, so a scene can only show a state the app can actually reach.
+Every screen state (first launch with the coach's first text, today's lift, rest timer, mid-session, five-star HUD with a nag text, home, home with an unread dot, the coach thread, session saved with Health saved / saving / off / failed, empty and full record, Health connect / waiting / denied / unavailable / empty / full, the Candy Shell and Tile skins, the Skins app) is a named scene in [`split-core/src/scenes.rs`](crates/split-core/src/scenes.rs). Scenes are built by **replaying intents** through the real `update`, never by poking fields, so a scene can only show a state the app can actually reach.
 
 The test renders each scene with Rune's real renderer at iPhone 17 Pro size with the Dynamic Island safe area, no window, no simulator, and compares it with `crates/split-app/tests/snapshots/<scene>.snap`:
 
@@ -78,7 +92,7 @@ Full PNGs land in `target/scene-snapshots/` for review. Accept a change with `UP
 
 ```sh
 cargo run -p split-app -- --list-scenes
-cargo run -p split-app -- --scene wasted --snap wasted.png --scale 3
+cargo run -p split-app -- --scene gym-rest --snap gym-rest.png --scale 3
 ```
 
 ## How this uses Rune + Effect UI (and where it doesn't)
@@ -94,7 +108,7 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
                      view(&State) -> El  (Rune, pure)
 ```
 
-- **`crates/split-core`**: everything the app *is*. `State`, `Intent`, `Effect`, `update()`, the program, the copy, the scenes. No clock (time arrives as `Intent::Tick`), no I/O, no UI, no platform. 14 unit tests.
+- **`crates/split-core`**: everything the app *is*. `State`, `Intent`, `Effect`, `update()`, the program, the copy, the scenes. No clock (time arrives as `Intent::Tick`), no I/O, no UI, no platform. 16 unit tests.
 - **`crates/split-app`**: the adapter and the view. `view(&AppState, &mut Cx) -> El` is a pure Rune function; every handler sends an `Intent` through `AppState::send`, which runs `update` and interprets the effects. With `Host::Fake` (tests, `--scene`, art) effects are recorded and the clock is frozen; with `Host::Native` (iOS) haptics go to Rune, the career goes to disk and HealthKit work goes to Swift. Built as a `staticlib` for iOS and a binary for headless macOS rendering.
 - **`ios/`**: the native host shim. `AppDelegate.swift` hosts the `RuneView` (`rune::ios::view_app`: a `CAMetalLayer` view paced by `CADisplayLink`). `RustBridge.swift` drains effects when Rust rings a doorbell and posts `HostEvent` JSON back, waking Rune with `rune_ios_view_wake`. `HealthBridge.swift` is the only HealthKit code. The ABI is four functions in [`ios/Config/Bridge.h`](ios/Config/Bridge.h).
 - **Artwork** (icon, launch mark, App Store screenshots, promo captions) is drawn by Rune too: `cargo run -p split-app --example art`.
@@ -106,9 +120,10 @@ The design follows the approach [@makisuo described](https://x.com/makisuo/statu
 - **Opening Settings:** Rune's `Tx::open_url` only allows `http`, `https` and `mailto`, so `app-settings:` goes through the Swift host as an `OpenSettings` effect.
 - **App lifecycle:** Rune's embed API gives us a view, not a scene delegate, so the 40-line `AppDelegate.swift` owns the `UIWindowScene` and pause/resume.
 - **Bundle name:** the iOS display name can't read a Rust constant, so a build phase (`scripts/brand-plist.sh`) copies `APP_NAME` from `brand.rs` into the built Info.plist.
-- **Fonts:** display type is the system's Avenir Next Condensed (on every iPhone and Mac) with Rune's text stroke and shadow; Rune falls back to its embedded Inter where it's missing.
+- **Fonts:** the three OFL faces are compiled into the binary and registered with `rune::text::add_font` before the first frame.
+- **Clock:** the core has no clock and Rust std has no time zones, so the Swift host posts the UTC offset as a `Clock` host event for the in-phone status bar.
 - **Pixel baselines:** headless renders use the Mac's text stack, so the colour fingerprint tolerates anti-aliasing differences; the element tree is the exact contract. Simulator screenshots in this README are real UIKit captures.
-- **Mid-workout restore:** loads and finished missions are saved after every set, but a half-finished session itself isn't restored if iOS kills the app in the background. You start that mission again.
+- **Mid-session restore:** weights, reps and finished sessions are saved after every set, but a half-finished session itself isn't restored if iOS kills the app in the background. You start that day again, prefilled.
 - **Not Rune's fault:** HealthKit read authorization is invisible by design, so "denied" is inferred from workout *write* permission.
 
 ## Promo clips

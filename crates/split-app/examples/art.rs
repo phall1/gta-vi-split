@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use rune::{Cx, El, Env, FramePixels, Runtime, col, el, text};
+use rune::{Cx, El, Env, FramePixels, Runtime, col, el, row, text};
 use split_app::view::kit::{Palette, c, display, shout};
 use split_app::{AppState, view::view};
 
@@ -21,41 +21,58 @@ fn save<S: 'static>(rt: &mut Runtime<S>, key: &str, path: &Path) {
     println!("{} ({w}x{h})", path.display());
 }
 
-/// The icon: a sunset disc, a fat outlined "VI", a dumbbell bar and one wanted star.
-fn icon(_: &(), _: &mut Cx<()>) -> El {
-    let sun = el().absolute(112.0, 150.0).size(800.0, 800.0).radius(400.0).linear_gradient(
-        std::f32::consts::PI,
-        [(0.0, Palette::GOLD()), (0.55, Palette::SUNSET()), (1.0, Palette::MAGENTA())],
-    );
-    let stripes = (0..6).fold(col().absolute(0.0, 640.0).w_full().gap(26.0), |acc, i| {
-        acc.child(el().w_full().h(10.0 + i as f32 * 5.0).fill(c("#2a0f45")))
-    });
-    let bar = el().absolute(150.0, 742.0).size(724.0, 34.0).radius(17.0).fill(Palette::INK());
-    let plate = |x: f32| el().absolute(x, 662.0).size(58.0, 194.0).radius(18.0).fill(Palette::INK()).border(8.0, Palette::PAPER());
-    let six = el().absolute(0.0, 190.0).w_full().center().child(
-        text("VI")
-            .font(display(560.0))
-            .color(Palette::PAPER())
-            .text_stroke(26.0, Palette::INK())
-            .text_shadow(0.0, 30.0, 0.0, Palette::INK()),
-    );
-    let star = el().absolute(760.0, 70.0).child(text("★").font(rune::TextStyle::new(190.0, 900.0)).color(Palette::GOLD()).text_stroke(12.0, Palette::INK()));
-    el().key("icon")
-        .size(1024.0, 1024.0)
-        .linear_gradient(std::f32::consts::PI, [(0.0, c("#140626")), (0.6, c("#4b1060")), (1.0, c("#b8336a"))])
-        .clip_rounded(0.0)
-        .child(sun)
-        .child(stripes)
-        .child(bar)
-        .child(plate(170.0))
-        .child(plate(796.0))
-        .child(six)
-        .child(star)
+/// A loaded barbell drawn with plain shapes, `w` wide.
+fn barbell(w: f32, color: rune::Color) -> El {
+    let k = w / 600.0;
+    let plate = |h: f32| el().size(46.0 * k, h * k).radius(10.0 * k).fill(color);
+    row()
+        .items_center()
+        .child(el().size(40.0 * k, 22.0 * k).radius(6.0 * k).fill(color))
+        .child(plate(190.0))
+        .child(el().size(8.0 * k, 1.0))
+        .child(plate(150.0))
+        .child(el().size(260.0 * k, 26.0 * k).fill(color))
+        .child(plate(150.0))
+        .child(el().size(8.0 * k, 1.0))
+        .child(plate(190.0))
+        .child(el().size(40.0 * k, 22.0 * k).radius(6.0 * k).fill(color))
 }
 
-/// The launch mark: the same "VI" with transparent surroundings, over the launch colour.
+/// The icon: an original handset on a coral-to-teal backdrop, its screen
+/// showing a barbell and one HUD star. No game logos, emblems or lettering.
+fn icon(_: &(), _: &mut Cx<()>) -> El {
+    let screen = col()
+        .w_full()
+        .grow(1.0)
+        .radius(44.0)
+        .center()
+        .gap(40.0)
+        .linear_gradient(std::f32::consts::PI, [(0.0, c("#10202a")), (0.6, c("#1d3b45")), (1.0, Palette::CORAL())])
+        .child(text("★").font(rune::TextStyle::new(150.0, 900.0)).color(Palette::GOLD()).text_stroke(10.0, Palette::INK()))
+        .child(barbell(420.0, Palette::PAPER()));
+    let handset = col()
+        .absolute(262.0, 120.0)
+        .size(500.0, 830.0)
+        .radius(80.0)
+        .fill(Palette::BEZEL())
+        .border(14.0, Palette::RIM())
+        .px(30.0)
+        .pt(70.0)
+        .pb(60.0)
+        .rotate(-0.05)
+        .child(screen);
+    el().key("icon")
+        .size(1024.0, 1024.0)
+        .linear_gradient(std::f32::consts::FRAC_PI_4, [(0.0, Palette::CORAL()), (0.5, Palette::MAGENTA()), (1.0, Palette::TEAL())])
+        .clip_rounded(0.0)
+        .child(handset)
+}
+
+/// The launch mark: the barbell and star, over the launch colour.
 fn launch(_: &(), _: &mut Cx<()>) -> El {
-    el().key("launch").size(300.0, 300.0).center().child(shout("VI", 230.0, Palette::GOLD()))
+    el().key("launch").size(300.0, 300.0).center().child(
+        col().items_center().gap(18.0).child(text("★").font(rune::TextStyle::new(70.0, 900.0)).color(Palette::GOLD())).child(barbell(240.0, Palette::PAPER())),
+    )
 }
 
 fn render_art(assets: &Path) {
@@ -69,7 +86,7 @@ fn render_art(assets: &Path) {
 
 /// 6.9" iPhone screenshots: 440×956 pt at 3× is exactly 1320×2868 px.
 fn render_store(out: &Path) {
-    let scenes = ["boot", "phone", "workout", "rest", "passed", "wasted", "health", "missions"];
+    let scenes = ["gym-first-launch", "gym-rest", "home", "texts", "summary", "home-candy-shell", "health", "skins"];
     for (i, scene) in scenes.iter().enumerate() {
         let mut rt = Runtime::new(AppState::scene(scene), view, (440.0, 956.0), Env::new(true, 3.0));
         rt.set_safe_area([62.0, 0.0, 34.0, 0.0]);
@@ -82,13 +99,12 @@ fn render_store(out: &Path) {
 /// Promo captions (transparent, 402 pt wide at 3x = 1206 px, the iPhone 17 Pro
 /// screenshot width) and end cards (full screen, opaque).
 const CAPTIONS: &[(&str, &str)] = &[
-    ("cap-hook-wasted", "POV: you skip leg day in Vibe City"),
-    ("cap-bail", "the bar was heavier than my commitment"),
-    ("cap-hook-passed", "my gym app has a wanted level"),
-    ("cap-health", "it files the paperwork with Apple Health"),
-    ("cap-passed", "every set pays $1 per pound"),
-    ("cap-states", "23 screen states. 0.45 s. no simulator."),
-    ("cap-native", "native Rust UI. no WebView."),
+    ("cap-hook-tap", "the whole gym app is one button"),
+    ("cap-rest", "it starts the rest timer. that's the feature."),
+    ("cap-coach", "your coach texts you. briefly."),
+    ("cap-health", "it goes into Apple Health"),
+    ("cap-states", "23 screen states. 0.44 s. no simulator."),
+    ("cap-native", "native Rust UI on a fake phone. no WebView."),
 ];
 
 fn caption_text() -> &'static str {
@@ -125,7 +141,7 @@ fn render_cards(out: &Path) {
         rt.frame(0.0);
         save(&mut rt, "cap", &out.join(format!("{name}.png")));
     }
-    for (name, words) in [("end-rune", "built on Rune + an Effect-style Rust core"), ("end-gains", "the release can wait. your gains can't.")] {
+    for (name, words) in [("end-rune", "built on Rune + an Effect-style Rust core"), ("end-phone", "a gym app for the phone in the game.")] {
         unsafe { std::env::set_var("GVS_CAPTION", words) };
         let mut rt = Runtime::new((), end_card, (402.0, 874.0), Env::new(true, 3.0));
         rt.frame(0.0);
@@ -134,6 +150,7 @@ fn render_cards(out: &Path) {
 }
 
 fn main() {
+    split_app::fonts::register();
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("cards") {
         render_cards(Path::new(args.get(1).map_or("promo/cards", String::as_str)));

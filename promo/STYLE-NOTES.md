@@ -23,9 +23,9 @@ Posts studied:
 ## What we took for GTA VI Split
 
 - All three clips are vertical 9:16, because this is a phone app, like the opencode mobile video. Each opens mid-action on a real simulator recording, never on a logo.
-- The jokes come from the app's own copy: WASTED, "BAIL ON THE JOB?", "Lay low. The helicopter can't see you under the bench." Each clip has at most two lowercase-energy caption pills.
+- The jokes come from the app's own copy, which is deadpan on purpose: "Drink water. Look casual.", the coach's one-line texts. Each clip has at most two lowercase caption pills.
 - Hard cuts only. Boring stretches like rest timers and set taps are sped up 2–4× rather than cut with transitions.
 - The end card is plain black with "GTA VI SPLIT", one line, and the repo URL.
-- Clip 3 is our version of makisuo's brag: every screen state flashes past, then the grid, then "23 SCREEN STATES. 0.45 S. NO SIMULATOR.". The number comes from the real snapshot test run.
+- Clip 3 is our version of makisuo's brag: every screen state flashes past, then the grid, then "23 SCREEN STATES. 0.44 S. NO SIMULATOR.". The number comes from the real snapshot test run.
 - There is no audio. The app has no sound either, which suits clips that autoplay muted.
 - Nothing has been posted anywhere.
